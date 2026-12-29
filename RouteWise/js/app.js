@@ -1,6 +1,8 @@
 const routeList = document.querySelector('#routes');
 const pickup = document.querySelector('#pickup');
 const stopList = document.querySelector('#stops');
+const routeSearch = document.querySelector('#route-search');
+const searchStatus = document.querySelector('#search-status');
 let currentRoute = routes[0];
 
 // This timetable contains morning services only.
@@ -50,10 +52,29 @@ function selectRoute(route) {
   updateTrip();
 }
 
+function filterRoutes() {
+  const query = routeSearch.value.trim().toLocaleLowerCase();
+  let visibleCount = 0;
+
+  for (const [index, route] of routes.entries()) {
+    const matches = !query || route.stops.some(([stop]) =>
+      stop.toLocaleLowerCase().includes(query)
+    );
+    routeList.children[index].hidden = !matches;
+    if (matches) visibleCount++;
+  }
+
+  searchStatus.textContent = query
+    ? visibleCount + (visibleCount === 1 ? ' route found' : ' routes found')
+    : 'Showing all ' + routes.length + ' routes';
+}
+
 function buildRouteList() {
   for (const route of routes) {
     const button = document.createElement('button');
+    button.type = 'button';
     button.value = route.code;
+    button.setAttribute('aria-pressed', 'false');
     const badge = document.createElement('span');
     badge.className = 'badge';
     badge.textContent = route.code;
@@ -69,4 +90,6 @@ function buildRouteList() {
 
 buildRouteList();
 pickup.addEventListener('change', updateTrip);
+routeSearch.addEventListener('input', filterRoutes);
+filterRoutes();
 selectRoute(currentRoute);
