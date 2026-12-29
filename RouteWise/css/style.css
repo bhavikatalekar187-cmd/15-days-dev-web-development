@@ -29,7 +29,7 @@ h1 { font-size: clamp(36px, 5vw, 62px); letter-spacing: -.06em; line-height: 1.1
 h2 { font-size: 23px; letter-spacing: -.04em; }
 .layout { display: grid; grid-template-columns: 2fr 3fr; gap: 32px; margin: 34px 0; }
 #routes { display: grid; gap: 12px; margin-top: 16px; }
-button, select, .schedule {
+button, select, input, .schedule {
   color: inherit;
   background: white;
   border: 1px solid var(--line);
@@ -37,6 +37,9 @@ button, select, .schedule {
   font: inherit;
 }
 button, select { cursor: pointer; }
+input[type="search"] { width: 100%; padding: 11px 13px; border-radius: 10px; }
+.search-status { min-height: 22px; margin-top: 6px; font-size: 13px; color: #526876; }
+#routes button[hidden] { display: none; }
 button {
   padding: 16px;
   display: grid;
@@ -62,8 +65,6 @@ button span:last-child, h3 span, footer { font-size: 14px; color: #526876; font-
   color: white;
 }
 [aria-pressed="true"] .badge, .heading .badge { background: var(--green); }
-.schedule { padding: clamp(16px, 3vw, 30px); }
-.heading { justify-content: flex-start; gap: 12px; }
 label { display: block; font-size: 14px; font-weight: bold; margin: 22px 0 6px; }
 select { width: 100%; padding: 11px; border-radius: 10px; }
 dl { display: grid; grid-template-columns: repeat(3, 1fr); padding: 16px 0; border-radius: 12px; background: var(--ink); text-align: center; }
