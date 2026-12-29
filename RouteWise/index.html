@@ -26,6 +26,9 @@
     <div class="layout">
       <section>
         <h2>Bus routes</h2>
+        <label for="route-search">Search by stop name</label>
+        <input id="route-search" type="search" placeholder="e.g. East Bridge" autocomplete="off">
+        <p id="search-status" class="search-status" aria-live="polite"></p>
         <div id="routes"></div>
       </section>
       <section class="schedule" aria-label="Selected route">
