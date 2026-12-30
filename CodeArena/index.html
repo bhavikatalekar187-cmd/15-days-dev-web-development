@@ -41,33 +41,33 @@
     <button data-view="output" aria-controls="output-panel">Output</button>
   </nav>
   <main>
-    <section class="panel" id="html-panel">
-      <h2><img src="assets/icons/html.svg" alt=""/><label for="html">index.html</label></h2>
+    <section class="panel" id="html-panel" aria-labelledby="html-heading">
+      <h2 id="html-heading"><img src="assets/icons/html.svg" alt=""/><label for="html">index.html</label></h2>
       <div class="editor">
         <div class="gutter" aria-hidden="true"><pre id="html-lines"></pre></div>
         <textarea id="html" aria-label="HTML editor" aria-describedby="keys" wrap="off"
           autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
       </div>
     </section>
-    <section class="panel" id="css-panel">
-      <h2><img src="assets/icons/css.svg" alt=""/><label for="css">style.css</label></h2>
+    <section class="panel" id="css-panel" aria-labelledby="css-heading">
+      <h2 id="css-heading"><img src="assets/icons/css.svg" alt=""/><label for="css">style.css</label></h2>
       <div class="editor">
         <div class="gutter" aria-hidden="true"><pre id="css-lines"></pre></div>
         <textarea id="css" aria-label="CSS editor" aria-describedby="keys" wrap="off"
           autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
       </div>
     </section>
-    <section class="panel" id="js-panel">
-      <h2><img src="assets/icons/js.svg" alt=""/><label for="js">script.js</label></h2>
+    <section class="panel" id="js-panel" aria-labelledby="js-heading">
+      <h2 id="js-heading"><img src="assets/icons/js.svg" alt=""/><label for="js">script.js</label></h2>
       <div class="editor">
         <div class="gutter" aria-hidden="true"><pre id="js-lines"></pre></div>
         <textarea id="js" aria-label="JavaScript editor" aria-describedby="keys" wrap="off"
           autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false"></textarea>
       </div>
     </section>
-    <section id="output-panel" class="panel">
+    <section id="output-panel" class="panel" aria-labelledby="output-heading">
       <div class="preview-bar">
-        <h2><img src="assets/icons/output.svg" alt="">Output</h2>
+        <h2 id="output-heading"><img src="assets/icons/output.svg" alt="">Output</h2>
         <button id="refresh" title="Run the current code again"><img src="assets/icons/refresh.svg" alt="">Refresh</button>
       </div>
       <iframe id="preview" title="Playground output" sandbox="allow-scripts" referrerpolicy="no-referrer"
@@ -76,7 +76,7 @@
   </main>
   <footer>
     <strong id="language"></strong><span id="position"></span>
-    <span id="count"></span><span id="local" role="status"></span>
+    <span id="count"></span><span id="local" role="status" aria-live="polite" aria-atomic="true"></span>
   </footer>
   <p id="keys" class="visually-hidden">Tab inserts two spaces. Shift and Tab move focus backwards. Press Escape then Tab to move forward.</p>
   <dialog id="dialog" aria-labelledby="question">
