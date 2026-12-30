@@ -30,6 +30,9 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: ${{ matrix.node }}
+      - name: Check JavaScript syntax
+        working-directory: CodeArena
+        run: for file in js/*.js; do node --check "$file"; done
       - name: Run CodeArena tests
         working-directory: CodeArena
         run: node --test tests/*.test.js
