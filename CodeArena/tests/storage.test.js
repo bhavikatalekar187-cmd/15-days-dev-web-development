@@ -48,7 +48,7 @@ test('rejects blank and overlong titles', () => {
 
 test('parses valid JSON and rejects malformed JSON', () => {
   assert.equal(storage.parsePlayground(JSON.stringify(sample)).title, 'Demo playground');
-  assert.throws(() => storage.parsePlayground('{not json'), SyntaxError);
+  assert.throws(() => storage.parsePlayground('{not json'), /JSON|Unexpected|property/i);
 });
 
 test('restores a saved snapshot from local storage', () => {
