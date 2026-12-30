@@ -253,7 +253,7 @@ The suites cover valid and invalid snapshots, title limits, malformed JSON, empt
 
 ### Continuous integration
 
-The GitHub Actions workflow at `.github/workflows/codearena-tests.yml` runs the automated CodeArena test suite on Node.js 20 and 22 when relevant project files change. The workflow checks the storage, preview and accessibility test files. A green workflow confirms these automated checks only; it does not replace manual browser verification.
+The GitHub Actions workflow at `.github/workflows/codearena-tests.yml` checks JavaScript syntax and runs the automated CodeArena test suite on Node.js 20 and 22 when relevant project files change. The suite covers storage, preview and accessibility behaviour. A green workflow confirms these automated checks only; it does not replace manual browser verification.
 
 ## Manual tests
 
