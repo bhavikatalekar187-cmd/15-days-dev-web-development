@@ -118,7 +118,20 @@ byId('reset').onclick = () => {
   });
 };
 byId('about').onclick = () => showDialog('CodeArena',
-  'JIT ACM 15 Days Dev Challenge 2026 · Edit the three files and press Run. Save keeps one local playground. Import and Export transfer a JSON snapshot. Tab inserts two spaces. Escape then Tab moves forward. Only run code you trust.');
+  'JIT ACM 15 Days Dev Challenge 2026 · Edit the three files and press Run. Save keeps one local playground. Import and Export transfer a JSON snapshot. Tab inserts two spaces. Ctrl/Cmd + Enter runs the code; Ctrl/Cmd + S saves it. Escape then Tab moves forward. Only run code you trust.');
+
+// Keep common editor actions available without leaving the keyboard.
+document.addEventListener('keydown', event => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  const key = event.key.toLowerCase();
+  if (key === 's') {
+    event.preventDefault();
+    byId('save').click();
+  } else if (key === 'enter') {
+    event.preventDefault();
+    runCode();
+  }
+});
 
 // When a desktop workspace narrows, retain the active editor or the output.
 matchMedia('(max-width: 1024px)').addEventListener('change', event => {
