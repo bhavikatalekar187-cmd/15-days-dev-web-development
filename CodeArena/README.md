@@ -248,12 +248,12 @@ The storage validation and persistence helpers have a dependency-free Node.js te
 node --test tests/*.test.js
 ```
 
-The suites cover valid and invalid snapshots, title limits, malformed JSON, empty editor fields, LocalStorage save/restore behaviour, preview policy ordering, script-string escaping, sandbox enforcement and accessible panel structure. They do not replace browser testing of the editor, preview interactions or responsive layout.
+The suites cover valid and invalid snapshots, title limits, malformed JSON, empty editor fields, LocalStorage save/restore behaviour, preview policy ordering, script-string escaping, sandbox enforcement and accessible panel structure. A separate Playwright Chromium check exercises small-mobile (360px), mobile (390px), tablet (768px) and desktop (1365px) viewports, checking horizontal overflow, panel visibility, tab switching, Run-to-Output navigation and toolbar touch-target height.
 
 
 ### Continuous integration
 
-The GitHub Actions workflow at `.github/workflows/codearena-tests.yml` checks JavaScript syntax and runs the automated CodeArena test suite on Node.js 20 and 22 when relevant project files change. The suite covers storage, preview and accessibility behaviour. A green workflow confirms these automated checks only; it does not replace manual browser verification.
+The GitHub Actions workflow at `.github/workflows/codearena-tests.yml` checks JavaScript syntax, runs the storage/preview/accessibility test suite and launches Chromium for responsive layout checks on Node.js 20 and 22 when relevant project files change. Browser checks cover 360px, 390px, 768px and 1365px widths. These automated checks do not replace testing on physical phones, tablets, browsers and assistive technologies.
 
 ## Manual tests
 
