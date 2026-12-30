@@ -79,8 +79,8 @@ byId('export').onclick = () => {
     document.body.append(link);
     link.click();
     link.remove();
-    URL.revokeObjectURL(url);
-    setSaveStatus(false, 'Exported JSON file');
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setSaveStatus(document.body.classList.contains('saved'), 'Exported JSON file');
   } catch {
     showDialog('Export failed', 'The playground could not be exported. Please try again in a supported browser.');
   }
