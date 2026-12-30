@@ -238,7 +238,7 @@ CodeArena/
 | HTML / CSS / JavaScript | `#F97316` / `#38BDF8` / `#FACC15` |
 | Text / muted text | `#E6EDF3` / `#8B949E` |
 
-Desktop uses three equal editor columns above the preview. Code is 14px monospace on a 23px line. At 1024px and below, the four panel controls switch between full-width views and editor text becomes 16px on a 25px line. The toolbar occupies two rows at 800px and below. Controls use a system sans-serif stack.
+Desktop uses three equal editor columns above the preview. Code is 14px monospace on a 23px line. At 1024px and below, the four panel controls switch between full-width views and editor text becomes 16px on a 25px line. At 800px and below, the mobile header places the brand and title in separate columns, wraps the action buttons on their own row and keeps save status visible beneath them. Controls use a system sans-serif stack.
 
 ## Automated storage tests
 
