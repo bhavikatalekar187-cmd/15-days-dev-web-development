@@ -122,7 +122,8 @@ byId('about').onclick = () => showDialog('CodeArena',
 
 // Keep common editor actions available without leaving the keyboard.
 document.addEventListener('keydown', event => {
-  if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+  if (event.isComposing || byId('dialog').open ||
+      !(event.ctrlKey || event.metaKey) || event.altKey) return;
   const key = event.key.toLowerCase();
   if (key === 's') {
     event.preventDefault();
