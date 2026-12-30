@@ -240,6 +240,16 @@ CodeArena/
 
 Desktop uses three equal editor columns above the preview. Code is 14px monospace on a 23px line. At 1024px and below, the four panel controls switch between full-width views and editor text becomes 16px on a 25px line. The toolbar occupies two rows at 800px and below. Controls use a system sans-serif stack.
 
+## Automated storage tests
+
+The storage validation and persistence helpers have a dependency-free Node.js test suite. From the `CodeArena` directory, run:
+
+```bash
+node --test tests/storage.test.js
+```
+
+The suite covers valid and invalid snapshots, title limits, malformed JSON, empty editor fields and LocalStorage save/restore behaviour. It does not replace browser testing of the editor, preview or responsive layout.
+
 ## Manual tests
 
 | Action | Expected result |
@@ -258,6 +268,7 @@ Desktop uses three equal editor columns above the preview. Code is 14px monospac
 | Press Refresh | Counter returns to 0 and source stays unchanged |
 | Rename, save and reload | Title and all editors return. Run is required for restored code |
 | Export, then import the JSON file | Title and all three source fields are restored without executing imported code |
+| Press Ctrl/Cmd + Enter and Ctrl/Cmd + S | Run and Save actions trigger from the keyboard |
 | Import malformed JSON or invalid field types | An error appears and the existing editor contents remain unchanged |
 | Import a file larger than 1 MB | Import is rejected and the existing editor contents remain unchanged |
 | Enter markup-like text as the title | Title remains plain input text |
