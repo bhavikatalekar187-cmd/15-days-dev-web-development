@@ -1,0 +1,35 @@
+name: CodeArena tests
+
+on:
+  push:
+    branches:
+      - day6/codearena-work
+    paths:
+      - "CodeArena/**"
+      - ".github/workflows/codearena-tests.yml"
+  pull_request:
+    paths:
+      - "CodeArena/**"
+      - ".github/workflows/codearena-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Node.js ${{ matrix.node }} tests
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node: [20, 22]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Run CodeArena tests
+        working-directory: CodeArena
+        run: node --test tests/*.test.js
