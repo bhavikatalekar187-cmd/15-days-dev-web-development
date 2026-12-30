@@ -248,7 +248,7 @@ The storage validation and persistence helpers have a dependency-free Node.js te
 node --test tests/*.test.js
 ```
 
-The suites cover valid and invalid snapshots, title limits, malformed JSON, empty editor fields, LocalStorage save/restore behaviour, preview policy ordering, script-string escaping and sandbox enforcement. They do not replace browser testing of the editor, preview interactions or responsive layout.
+The suites cover valid and invalid snapshots, title limits, malformed JSON, empty editor fields, LocalStorage save/restore behaviour, preview policy ordering, script-string escaping, sandbox enforcement and accessible panel structure. They do not replace browser testing of the editor, preview interactions or responsive layout.
 
 ## Manual tests
 
