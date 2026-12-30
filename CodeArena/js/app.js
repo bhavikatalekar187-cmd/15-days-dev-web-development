@@ -67,6 +67,43 @@ byId('save').onclick = () => {
   }
 };
 
+byId('export').onclick = () => {
+  try {
+    const data = snapshot();
+    const file = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(file);
+    const link = document.createElement('a');
+    const safeName = data.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'playground';
+    link.href = url;
+    link.download = safeName + '.json';
+    document.body.append(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    setSaveStatus(false, 'Exported JSON file');
+  } catch {
+    showDialog('Export failed', 'The playground could not be exported. Please try again in a supported browser.');
+  }
+};
+
+byId('import').onclick = () => byId('import-file').click();
+byId('import-file').onchange = async event => {
+  const file = event.target.files[0];
+  event.target.value = '';
+  if (!file) return;
+  if (file.size > 1024 * 1024) {
+    showDialog('Import failed', 'Choose a JSON file smaller than 1 MB.');
+    return;
+  }
+  try {
+    const data = parsePlayground(await file.text());
+    populate(data);
+    setSaveStatus(false, 'Imported — review, then Save');
+  } catch {
+    showDialog('Import failed', 'This file is not a valid CodeArena playground. It must contain a non-empty title (up to 64 characters) and string values for HTML, CSS and JavaScript. Your current code was not changed.');
+  }
+};
+
 function runCode() {
   renderPreview(snapshot());
   switchPanel('output');
@@ -81,7 +118,7 @@ byId('reset').onclick = () => {
   });
 };
 byId('about').onclick = () => showDialog('CodeArena',
-  'JIT ACM 15 Days Dev Challenge 2026 · Edit the three files and press Run. Save keeps one local playground. Tab inserts two spaces. Escape then Tab moves forward. Only run code you trust.');
+  'JIT ACM 15 Days Dev Challenge 2026 · Edit the three files and press Run. Save keeps one local playground. Import and Export transfer a JSON snapshot. Tab inserts two spaces. Escape then Tab moves forward. Only run code you trust.');
 
 // When a desktop workspace narrows, retain the active editor or the output.
 matchMedia('(max-width: 1024px)').addEventListener('change', event => {
