@@ -36,3 +36,11 @@ jobs:
       - name: Run CodeArena tests
         working-directory: CodeArena
         run: node --test tests/*.test.js
+      - name: Install Playwright and Chromium
+        working-directory: CodeArena
+        run: |
+          npm install --no-save --no-package-lock playwright
+          npx playwright install --with-deps chromium
+      - name: Check responsive layouts in Chromium
+        working-directory: CodeArena
+        run: node tests/responsive.browser.cjs
