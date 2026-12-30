@@ -245,10 +245,10 @@ Desktop uses three equal editor columns above the preview. Code is 14px monospac
 The storage validation and persistence helpers have a dependency-free Node.js test suite. From the `CodeArena` directory, run:
 
 ```bash
-node --test tests/storage.test.js
+node --test tests/*.test.js
 ```
 
-The suite covers valid and invalid snapshots, title limits, malformed JSON, empty editor fields and LocalStorage save/restore behaviour. It does not replace browser testing of the editor, preview or responsive layout.
+The suites cover valid and invalid snapshots, title limits, malformed JSON, empty editor fields, LocalStorage save/restore behaviour, preview policy ordering, script-string escaping and sandbox enforcement. They do not replace browser testing of the editor, preview interactions or responsive layout.
 
 ## Manual tests
 
