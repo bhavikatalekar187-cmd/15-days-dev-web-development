@@ -35,6 +35,7 @@ CodeArena keeps those inputs visible together on desktop and switches between th
 - Insert two-space indentation with Tab. Inspect the active language, line, column and character count in the status bar.
 - Run the three sources in a sandboxed output frame. Refresh reruns the current editors and recreates the output state.
 - Rename and save a playground in the current browser. Reload the page to restore the saved source.
+- Import and export the current title and three source files as a portable JSON snapshot. Imported code is loaded for review and is not run automatically.
 - Reset the working copy to Palette Studio through a confirmation dialog. Use the information button for the keyboard and storage guide.
 
 ## Browser requirements and installation
@@ -62,7 +63,9 @@ In VS Code Explorer, right-click `index.html` and choose **Open with Live Server
 6. Interact with the rendered component. Press **Refresh** in the output toolbar to execute the latest editor values again. This restarts the component and leaves the source untouched.
 7. Press **Save** to replace the local snapshot with all three text values and the title. Save does not run code. Confirm **Saved locally** before leaving.
 8. Reload the page. Review the restored source, then press Run. Edits made since the last successful save are discarded by a reload.
-9. Press **Reset** to inspect the confirmation. Cancel or Escape leaves the workspace intact. Confirming replaces the working copy with the starter and runs it. Save again only if you want that version stored.
+9. Press **Import** to choose a CodeArena JSON file. A valid file replaces the editor contents but does not execute them; press Run after reviewing the source. Invalid files leave the current editors unchanged. Files larger than 1 MB are rejected.
+10. Press **Export** to download the current title, HTML, CSS and JavaScript as a JSON file. Export includes unsaved editor changes and does not alter the saved browser copy.
+11. Press **Reset** to inspect the confirmation. Cancel or Escape leaves the workspace intact. Confirming replaces the working copy with the starter and runs it. Save again only if you want that version stored.
 
 ### Keyboard controls
 
@@ -254,6 +257,9 @@ Desktop uses three equal editor columns above the preview. Code is 14px monospac
 | Run the tap counter and click twice | The preview shows 2 |
 | Press Refresh | Counter returns to 0 and source stays unchanged |
 | Rename, save and reload | Title and all editors return. Run is required for restored code |
+| Export, then import the JSON file | Title and all three source fields are restored without executing imported code |
+| Import malformed JSON or invalid field types | An error appears and the existing editor contents remain unchanged |
+| Import a file larger than 1 MB | Import is rejected and the existing editor contents remain unchanged |
 | Enter markup-like text as the title | Title remains plain input text |
 | Cancel Reset | Source, title and preview remain intact |
 | Confirm Reset and reload without saving | Starter appears first, then the last saved copy returns on reload |
