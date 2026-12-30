@@ -250,6 +250,11 @@ node --test tests/*.test.js
 
 The suites cover valid and invalid snapshots, title limits, malformed JSON, empty editor fields, LocalStorage save/restore behaviour, preview policy ordering, script-string escaping, sandbox enforcement and accessible panel structure. They do not replace browser testing of the editor, preview interactions or responsive layout.
 
+
+### Continuous integration
+
+The GitHub Actions workflow at `.github/workflows/codearena-tests.yml` runs the automated CodeArena test suite on Node.js 20 and 22 when relevant project files change. The workflow checks the storage, preview and accessibility test files. A green workflow confirms these automated checks only; it does not replace manual browser verification.
+
 ## Manual tests
 
 | Action | Expected result |
