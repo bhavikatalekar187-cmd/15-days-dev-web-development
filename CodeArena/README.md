@@ -36,7 +36,7 @@ CodeArena keeps those inputs visible together on desktop and switches between th
 - Run the three sources in a sandboxed output frame. Refresh reruns the current editors and recreates the output state.
 - Rename and save a playground in the current browser. Reload the page to restore the saved source.
 - Import and export the current title and three source files as a portable JSON snapshot. Imported code is loaded for review and is not run automatically.
-- Reset the working copy to Palette Studio through a confirmation dialog. Use the information button for the keyboard and storage guide.
+- Reset the working copy to Palette Studio through a confirmation dialog. Use **Ctrl/Cmd + Enter** to run and **Ctrl/Cmd + S** to save from the keyboard. Use the information button for the keyboard and storage guide.
 
 ## Browser requirements and installation
 
@@ -69,7 +69,7 @@ In VS Code Explorer, right-click `index.html` and choose **Open with Live Server
 
 ### Keyboard controls
 
-Tab inside an editor inserts two spaces or indents selected lines. Press Escape followed by Tab to move focus forward. Shift+Tab moves backwards. Use the mouse or keyboard to select text. Status values describe the active editor, even when the output is visible.
+Tab inside an editor inserts two spaces or indents selected lines. Press **Ctrl/Cmd + Enter** to run the current code and **Ctrl/Cmd + S** to save the current playground. Press Escape followed by Tab to move focus forward. Shift+Tab moves backwards. Use the mouse or keyboard to select text. Status values describe the active editor, even when the output is visible.
 
 ## Example coding workflow
 
