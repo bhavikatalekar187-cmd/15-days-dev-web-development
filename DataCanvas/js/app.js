@@ -16,12 +16,28 @@ function renderDataQuality(data) {
   progress.setAttribute('aria-valuetext', quality.score + '% complete');
   const detail = element('p',
     format(quality.missing) + ' missing values · Completeness is based on non-empty cells.');
-  section.append(heading, summary, progress, detail);
+  const warnings = quality.columns.filter(column => column.missing > 0);
+  const warningList = element('ul');
+  if (!warnings.length) {
+    warningList.append(element('li', 'No missing values found in any column.'));
+  } else {
+    warnings.forEach(column => {
+      warningList.append(element('li',
+        column.name + ': ' + format(column.missing) + ' missing of ' +
+        format(column.total) + ' (' + column.score + '% complete)'));
+    });
+  }
+  section.append(heading, summary, progress, detail,
+    element('h3', 'Column warnings'), warningList);
   document.querySelector('.stats').insertAdjacentElement('afterend', section);
 }
 
 function renderColumnInsights(data) {
-  const profiles = profileColumns(data);
+  const profiles = dataQuality(data).columns.map(column => ({
+    ...profileColumns(data)[column.index],
+    completeness: column.score,
+    qualityStatus: column.status
+  }));
   const section = element('section', undefined, 'card');
   section.id = 'column-insights';
   const heading = element('h2', 'Column insights');
@@ -31,7 +47,7 @@ function renderColumnInsights(data) {
   table.setAttribute('aria-label', 'Column quality and statistics');
   const head = element('thead');
   const headerRow = element('tr');
-  ['Column', 'Type', 'Unique', 'Missing', 'Min', 'Max', 'Average'].forEach(label => {
+  ['Column', 'Type', 'Unique', 'Missing', 'Complete', 'Min', 'Max', 'Average'].forEach(label => {
     const cell = element('th', label);
     cell.scope = 'col';
     headerRow.append(cell);
@@ -45,6 +61,7 @@ function renderColumnInsights(data) {
       profile.type === 'numeric' ? 'Numeric' : 'Categorical',
       format(profile.unique),
       format(profile.missing),
+      profile.completeness + '%',
       profile.numericCount ? profile.min.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : '—',
       profile.numericCount ? profile.max.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : '—',
       profile.numericCount ? profile.mean.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : '—'
