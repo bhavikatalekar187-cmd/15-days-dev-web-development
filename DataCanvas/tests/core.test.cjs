@@ -177,3 +177,35 @@ test('readFile rejects a cancelled browser file read instead of remaining pendin
     /cancelled/
   );
 });
+
+test('readFile resolves file metadata and UTF-8 text after a successful read', async () => {
+  class SuccessfulReader {
+    readAsText(file, encoding) {
+      assert.equal(encoding, 'UTF-8');
+      this.result = file.text;
+      this.onload();
+    }
+  }
+  const { readFile: readSuccessfulFile } = loadScript('js/fileHandler.js', ['readFile'], {
+    FileReader: SuccessfulReader
+  });
+  const file = { name: 'sample.csv', size: 12, text: 'Name,Value\\nA,1' };
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(await readSuccessfulFile(file))),
+    { name: 'sample.csv', size: 12, text: 'Name,Value\\nA,1' }
+  );
+});
+
+test('readFile rejects browser read errors with a recoverable message', async () => {
+  class FailedReader {
+    readAsText() { this.onerror(); }
+  }
+  const { readFile: readFailedFile } = loadScript('js/fileHandler.js', ['readFile'], {
+    FileReader: FailedReader
+  });
+  await assert.rejects(
+    readFailedFile({ name: 'unreadable.csv', size: 10 }),
+    /Unable to read this file/
+  );
+});
+
