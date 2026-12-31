@@ -1,0 +1,85 @@
+'use strict';
+
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+
+const root = path.resolve(__dirname, '..');
+
+function loadScript(relativePath, names) {
+  const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
+  return vm.runInNewContext(source + '\n;({' + names.join(',') + '})', {});
+}
+
+const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
+const { numeric, statistics } = loadScript('js/statistics.js', ['numeric', 'statistics']);
+const { summarize } = loadScript('js/chart.js', ['summarize']);
+
+test('CSV parser preserves quoted commas, escaped quotes and embedded line breaks', () => {
+  const parsed = parseCSV(
+    'Site,Notes,Output\r\n' +
+    '"East, block A","Operator said ""ready""",340\r\n' +
+    'West,"Line one\nLine two",0'
+  );
+
+  assert.deepEqual(JSON.parse(JSON.stringify(parsed)), {
+    headers: ['Site', 'Notes', 'Output'],
+    rows: [
+      ['East, block A', 'Operator said "ready"', '340'],
+      ['West', 'Line one\nLine two', '0']
+    ]
+  });
+});
+
+test('CSV parser rejects malformed row widths and unclosed quoted fields', () => {
+  assert.throws(() => parseCSV('A,B\n1,2\n3'), /Expected 2/);
+  assert.throws(() => parseCSV('A,B\n1,"unfinished'), /closing quotation mark/);
+});
+
+test('numeric detection accepts finite decimal and scientific values only', () => {
+  for (const value of ['0', '-2.5', '.8', '3e2', '+4.']) {
+    assert.equal(numeric(value), true, value);
+  }
+  for (const value of ['', '1,000', '12%', 'Infinity', '1e999', 'text']) {
+    assert.equal(numeric(value), false, value);
+  }
+});
+
+test('statistics distinguishes blank cells from numeric zero', () => {
+  const result = statistics({
+    headers: ['Name', 'Count', 'Note'],
+    rows: [
+      ['A', '0', ''],
+      ['B', '8', 'ok'],
+      ['C', '', '']
+    ]
+  });
+
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    records: 3,
+    columns: 3,
+    numbers: [1],
+    missing: 3
+  });
+});
+
+test('chart summary calculates means from valid pairs and counts skipped rows', () => {
+  const result = summarize([
+    ['North', '2'],
+    ['North', '8'],
+    ['South', '0'],
+    ['South', ''],
+    ['', '10'],
+    ['West', 'not a number']
+  ], 0, 1);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    bars: [
+      { label: 'North', value: 5 },
+      { label: 'South', value: 0 }
+    ],
+    skipped: 3
+  });
+});
