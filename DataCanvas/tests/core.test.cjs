@@ -853,3 +853,34 @@ test('drop zone rejects multiple files before attempting an import', () => {
   assert.equal(harness.elements.problem.textContent, 'Drop exactly one CSV file.');
   assert.equal(writes, 0);
 });
+
+test('column profiling reports types, missing values, distinct values and numeric ranges', () => {
+  const result = statistics({
+    headers: ['Region', 'Revenue', 'Comment', 'Empty'],
+    rows: [
+      ['North', '10', 'ok', ''],
+      ['South', '20', 'ok', ''],
+      ['North', '', 'review', '']
+    ]
+  });
+
+  assert.deepEqual(JSON.parse(JSON.stringify(result.profile)), [
+    { index: 0, name: 'Region', type: 'categorical', missing: 0, unique: 2, numericCount: 0, min: null, max: null, mean: null },
+    { index: 1, name: 'Revenue', type: 'numeric', missing: 1, unique: 2, numericCount: 2, min: 10, max: 20, mean: 15 },
+    { index: 2, name: 'Comment', type: 'categorical', missing: 0, unique: 2, numericCount: 0, min: null, max: null, mean: null },
+    { index: 3, name: 'Empty', type: 'categorical', missing: 3, unique: 0, numericCount: 0, min: null, max: null, mean: null }
+  ]);
+  assert.deepEqual(JSON.parse(JSON.stringify(result.numbers)), [1]);
+  assert.equal(result.missing, 4);
+});
+
+test('column profiling keeps numeric means finite for extreme values', () => {
+  const result = statistics({
+    headers: ['Measurement'],
+    rows: [['1e308'], ['1e308']]
+  });
+
+  assert.equal(result.profile[0].mean, 1e308);
+  assert.equal(result.profile[0].min, 1e308);
+  assert.equal(result.profile[0].max, 1e308);
+});
