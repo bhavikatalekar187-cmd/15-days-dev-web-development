@@ -157,6 +157,16 @@ test('chart domain keeps an all-zero dataset drawable', () => {
   assert.equal(domain.range, 1);
 });
 
+test('chart domain handles large category lists without argument-limit failures', () => {
+  const values = Array(150000).fill(2);
+  values[0] = -4;
+  const domain = chartDomain(values);
+  assert.equal(domain.scale, 4);
+  assert.equal(domain.low, -1);
+  assert.equal(domain.high, 0.5);
+  assert.equal(domain.range, 1.5);
+});
+
 
 test('file validation rejects invalid extensions, empty files and files over 2 MiB', () => {
   assert.throws(() => validateFile({ name: 'data.txt', size: 12 }), /\.csv/);
