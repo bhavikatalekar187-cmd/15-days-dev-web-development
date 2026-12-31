@@ -31,7 +31,7 @@ function renderTable(data, offset, limit) {
 function paginate(data) {
   let page = 1;
   const limit = 20;
-  const last = Math.ceil(data.rows.length / limit);
+  const last = Math.max(1, Math.ceil(data.rows.length / limit));
   function draw() {
     renderTable(data, (page - 1) * limit, limit);
     get('page').textContent = 'Page ' + page + ' of ' + last;
