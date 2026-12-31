@@ -682,7 +682,8 @@ test('chart setup explains missing pairs and requires regenerate after changing 
       constructor(callback) { this.callback = callback; }
       observe(target) { observed = target === canvas.parentElement; }
     },
-    window: { devicePixelRatio: 1 }
+    window: { devicePixelRatio: 1 },
+    numeric
   });
 
   setupChart({
