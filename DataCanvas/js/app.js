@@ -1,6 +1,25 @@
 'use strict';
 
 
+function renderDataQuality(data) {
+  const quality = dataQuality(data);
+  const section = element('section', undefined, 'card');
+  section.id = 'data-quality';
+  const heading = element('h2', 'Data quality');
+  const summary = element('p',
+    quality.score + '% complete · ' + format(quality.populated) +
+    ' populated of ' + format(quality.totalCells) + ' cells');
+  const progress = element('progress');
+  progress.max = 100;
+  progress.value = quality.score;
+  progress.setAttribute('aria-label', 'Dataset completeness');
+  progress.setAttribute('aria-valuetext', quality.score + '% complete');
+  const detail = element('p',
+    format(quality.missing) + ' missing values · Completeness is based on non-empty cells.');
+  section.append(heading, summary, progress, detail);
+  document.querySelector('.stats').insertAdjacentElement('afterend', section);
+}
+
 function renderColumnInsights(data) {
   const profiles = profileColumns(data);
   const section = element('section', undefined, 'card');
@@ -52,6 +71,7 @@ function dashboard(data, stats) {
   get('side-file').textContent = data.name;
   get('side-size').textContent = sizeText(data.size);
   searchPreview(data);
+  renderDataQuality(data);
   renderColumnInsights(data);
   setupChart(data, stats);
   get('clear').onclick = async () => {
