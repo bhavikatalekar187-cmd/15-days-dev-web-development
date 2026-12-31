@@ -864,7 +864,7 @@ test('column profiling reports types, missing values, distinct values and numeri
     ]
   });
 
-  assert.deepEqual(JSON.parse(JSON.stringify(result.profile)), [
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), [
     { index: 0, name: 'Region', type: 'categorical', missing: 0, unique: 2, numericCount: 0, min: null, max: null, mean: null },
     { index: 1, name: 'Revenue', type: 'numeric', missing: 1, unique: 2, numericCount: 2, min: 10, max: 20, mean: 15 },
     { index: 2, name: 'Comment', type: 'categorical', missing: 0, unique: 2, numericCount: 0, min: null, max: null, mean: null },
@@ -878,7 +878,7 @@ test('column profiling keeps numeric means finite for extreme values', () => {
     rows: [['1e308'], ['1e308']]
   });
 
-  assert.equal(result.profile[0].mean, 1e308);
-  assert.equal(result.profile[0].min, 1e308);
-  assert.equal(result.profile[0].max, 1e308);
+  assert.equal(result[0].mean, 1e308);
+  assert.equal(result[0].min, 1e308);
+  assert.equal(result[0].max, 1e308);
 });
