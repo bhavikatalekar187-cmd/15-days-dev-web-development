@@ -14,7 +14,7 @@ function loadScript(relativePath, names, dependencies = {}) {
 }
 
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
-const { numeric, statistics, profileColumns, filterRows } = loadScript('js/statistics.js', ['numeric', 'statistics', 'profileColumns', 'filterRows']);
+const { numeric, statistics, profileColumns, dataQuality, filterRows } = loadScript('js/statistics.js', ['numeric', 'statistics', 'profileColumns', 'filterRows']);
 const { summarize, chartDomain, drawBars } = loadScript('js/chart.js', ['summarize', 'chartDomain', 'drawBars'], { numeric, window: { devicePixelRatio: 1 } });
 const { validateFile, readFile } = loadScript('js/fileHandler.js', ['validateFile', 'readFile'], {
   FileReader: class {
@@ -919,4 +919,24 @@ test('row filtering returns a copy for blank queries and ignores invalid column 
 
 test('row filtering rejects malformed row collections', () => {
   assert.throws(() => filterRows({ rows: null, query: 'x' }), /Rows must be an array/);
+});
+
+test('data quality measures completeness across every cell', () => {
+  const result = dataQuality({
+    headers: ['A', 'B'],
+    rows: [['1', ''], ['2', 'ready']]
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    score: 75,
+    totalCells: 4,
+    populated: 3,
+    missing: 1
+  });
+});
+
+test('data quality returns zero for datasets with no cells', () => {
+  assert.deepEqual(JSON.parse(JSON.stringify(dataQuality({
+    headers: ['A', 'B'],
+    rows: []
+  }))), { score: 0, totalCells: 0, populated: 0, missing: 0 });
 });
