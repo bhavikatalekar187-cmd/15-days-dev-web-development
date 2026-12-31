@@ -14,6 +14,7 @@ function storeFile(mode, operation) {
         const tx = database.transaction('files', mode);
         const action = operation(tx.objectStore('files'));
         tx.oncomplete = () => resolve(action.result);
+        tx.onerror = fail;
         tx.onabort = fail;
       } catch {
         fail();
