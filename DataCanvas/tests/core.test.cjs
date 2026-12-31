@@ -236,3 +236,44 @@ test('IndexedDB transaction errors reject instead of leaving storage operations 
   assert.equal(closed, true);
 });
 
+test('IndexedDB read resolves the stored value after transaction completion', async () => {
+  const request = {};
+  let transaction;
+  let closed = false;
+  const stored = { name: 'dataset.csv', size: 18, text: 'A\\n1' };
+  const database = {
+    transaction() {
+      transaction = {
+        oncomplete: null,
+        onerror: null,
+        onabort: null,
+        objectStore() {
+          return { get: key => ({ result: key === 'active' ? stored : undefined }) };
+        }
+      };
+      return transaction;
+    },
+    close() { closed = true; }
+  };
+  const { readActive: readStoredFile } = loadScript('js/storage.js', ['readActive'], {
+    indexedDB: { open: () => request }
+  });
+
+  const pending = readStoredFile();
+  request.result = database;
+  request.onsuccess();
+  transaction.oncomplete();
+  assert.deepEqual(JSON.parse(JSON.stringify(await pending)), stored);
+  assert.equal(closed, true);
+});
+
+test('IndexedDB open errors reject with the storage recovery message', async () => {
+  const request = {};
+  const { readActive: readStoredFile } = loadScript('js/storage.js', ['readActive'], {
+    indexedDB: { open: () => request }
+  });
+  const pending = readStoredFile();
+  request.onerror();
+  await assert.rejects(pending, /Local storage is unavailable/);
+});
+
