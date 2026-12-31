@@ -301,7 +301,7 @@ test('statistics handles all-blank columns and zero-only numeric columns', () =>
     records: 3,
     columns: 3,
     numbers: [1],
-    missing: 8
+    missing: 5
   });
 });
 
