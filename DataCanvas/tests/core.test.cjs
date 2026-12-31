@@ -584,3 +584,29 @@ test('table pagination does not create an extra page for an exact page-size data
   assert.equal(controls.next.disabled, true);
   assert.equal(controls.table.children[1].children.length, 20);
 });
+
+
+test('IndexedDB does not write if a blocked open later succeeds', async () => {
+  const request = {};
+  let transactionStarted = false;
+  let databaseClosed = false;
+  const { writeActive } = loadScript('js/storage.js', ['writeActive'], {
+    indexedDB: { open: () => request }
+  });
+
+  const pending = writeActive({ name: 'late.csv', size: 10, text: 'A\\n1' });
+  request.onblocked();
+  await assert.rejects(pending, /Local storage is unavailable/);
+
+  request.result = {
+    transaction() {
+      transactionStarted = true;
+      throw Error('A blocked request must not start a transaction');
+    },
+    close() { databaseClosed = true; }
+  };
+  request.onsuccess();
+
+  assert.equal(transactionStarted, false);
+  assert.equal(databaseClosed, true);
+});
