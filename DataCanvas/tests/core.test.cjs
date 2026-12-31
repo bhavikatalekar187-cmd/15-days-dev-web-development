@@ -209,3 +209,29 @@ test('readFile rejects browser read errors with a recoverable message', async ()
   );
 });
 
+test('IndexedDB transaction errors reject instead of leaving storage operations pending', async () => {
+  const request = {};
+  let transaction;
+  let closed = false;
+  const database = {
+    transaction() {
+      transaction = {
+        objectStore() {
+          return { get: () => ({ result: undefined }) };
+        }
+      };
+      return transaction;
+    },
+    close() { closed = true; }
+  };
+  const { readActive: readStoredFile } = loadScript('js/storage.js', ['readActive'], {
+    indexedDB: { open: () => request }
+  });
+
+  const pending = readStoredFile();
+  request.onsuccess({ target: { result: database } });
+  transaction.onerror();
+  await assert.rejects(pending, /Local storage is unavailable/);
+  assert.equal(closed, true);
+});
+
