@@ -323,3 +323,102 @@ test('chart summary preserves first-seen category order and treats numeric zero 
   });
 });
 \n
+
+test('IndexedDB write resolves only after the active file is committed', async () => {
+  const request = {};
+  let transaction;
+  let written;
+  let closed = false;
+  const database = {
+    transaction(storeName, mode) {
+      assert.equal(storeName, 'files');
+      assert.equal(mode, 'readwrite');
+      transaction = {
+        oncomplete: null,
+        onerror: null,
+        onabort: null,
+        objectStore() {
+          return {
+            put(file, key) {
+              written = { file, key };
+              return { result: key };
+            }
+          };
+        }
+      };
+      return transaction;
+    },
+    close() { closed = true; }
+  };
+  const { writeActive } = loadScript('js/storage.js', ['writeActive'], {
+    indexedDB: { open: () => request }
+  });
+  const file = { name: 'new.csv', size: 10, text: 'A\\n1' };
+  const pending = writeActive(file);
+  request.result = database;
+  request.onsuccess();
+  assert.deepEqual(written, { file, key: 'active' });
+  assert.equal(closed, true);
+  transaction.oncomplete();
+  assert.equal(await pending, 'active');
+});
+
+test('IndexedDB clear deletes only the active key and resolves after commit', async () => {
+  const request = {};
+  let transaction;
+  let deletedKey;
+  const database = {
+    transaction(storeName, mode) {
+      assert.equal(storeName, 'files');
+      assert.equal(mode, 'readwrite');
+      transaction = {
+        oncomplete: null,
+        onerror: null,
+        onabort: null,
+        objectStore() {
+          return {
+            delete(key) {
+              deletedKey = key;
+              return { result: undefined };
+            }
+          };
+        }
+      };
+      return transaction;
+    },
+    close() {}
+  };
+  const { clearActive } = loadScript('js/storage.js', ['clearActive'], {
+    indexedDB: { open: () => request }
+  });
+  const pending = clearActive();
+  request.result = database;
+  request.onsuccess();
+  assert.equal(deletedKey, 'active');
+  transaction.oncomplete();
+  assert.equal(await pending, undefined);
+});
+
+test('IndexedDB write rejects when its transaction is aborted', async () => {
+  const request = {};
+  let transaction;
+  const database = {
+    transaction() {
+      transaction = {
+        objectStore() {
+          return { put: () => ({ result: 'active' }) };
+        }
+      };
+      return transaction;
+    },
+    close() {}
+  };
+  const { writeActive } = loadScript('js/storage.js', ['writeActive'], {
+    indexedDB: { open: () => request }
+  });
+  const pending = writeActive({ name: 'broken.csv', size: 10, text: 'A\\n1' });
+  request.result = database;
+  request.onsuccess();
+  transaction.onabort();
+  await assert.rejects(pending, /Local storage is unavailable/);
+});
