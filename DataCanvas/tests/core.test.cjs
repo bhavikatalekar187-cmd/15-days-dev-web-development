@@ -422,3 +422,43 @@ test('IndexedDB write rejects when its transaction is aborted', async () => {
   transaction.onabort();
   await assert.rejects(pending, /Local storage is unavailable/);
 });
+
+test('table renderer inserts untrusted CSV headers and cells as plain text', () => {
+  function fakeNode(tag) {
+    return {
+      tag,
+      children: [],
+      textContent: '',
+      className: '',
+      append(...nodes) { this.children.push(...nodes); },
+      replaceChildren(...nodes) { this.children = nodes; }
+    };
+  }
+  const table = fakeNode('table');
+  table.parentElement = { scrollTop: 42 };
+  const nodes = { table };
+  const { renderTable } = loadScript('js/table.js', ['renderTable'], {
+    get: id => nodes[id],
+    element: (tag, text, className) => {
+      const node = fakeNode(tag);
+      if (text !== undefined) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    },
+    format: value => String(value)
+  });
+
+  renderTable({
+    headers: ['<img src=x onerror=alert(1)>', 'Value'],
+    rows: [['<script>alert(1)</script>', '']]
+  }, 0, 5);
+
+  const [head, body] = table.children;
+  const headerCell = head.children[0].children[1];
+  const dataRow = body.children[0];
+  assert.equal(headerCell.textContent, '<img src=x onerror=alert(1)>');
+  assert.equal(dataRow.children[1].textContent, '<script>alert(1)</script>');
+  assert.equal(dataRow.children[2].children[0].textContent, 'Missing');
+  assert.equal(dataRow.children[1].innerHTML, undefined);
+  assert.equal(table.parentElement.scrollTop, 0);
+});
