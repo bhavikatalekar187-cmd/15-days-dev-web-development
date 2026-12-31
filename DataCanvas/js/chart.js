@@ -9,13 +9,15 @@ function summarize(rows, x, y) {
       skipped++;
       continue;
     }
-    const group = groups.get(row[x]) || { sum: 0, count: 0 };
-    group.sum += Number(row[y]);
+    const group = groups.get(row[x]) || { mean: 0, count: 0 };
+    const value = Number(row[y]);
     group.count++;
+    // Weighted online mean avoids overflowing a sum of otherwise finite values.
+    group.mean = group.mean * ((group.count - 1) / group.count) + value / group.count;
     groups.set(row[x], group);
   }
   const bars = Array.from(groups, ([label, group]) =>
-    ({ label, value: group.sum / group.count }));
+    ({ label, value: group.mean }));
   return { bars, skipped };
 }
 
