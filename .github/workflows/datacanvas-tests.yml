@@ -1,0 +1,27 @@
+name: DataCanvas JavaScript tests
+
+on:
+  push:
+    paths:
+      - 'DataCanvas/**'
+      - '.github/workflows/datacanvas-tests.yml'
+  pull_request:
+    paths:
+      - 'DataCanvas/**'
+      - '.github/workflows/datacanvas-tests.yml'
+
+jobs:
+  core-tests:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: DataCanvas
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Run JavaScript core tests
+        run: node --test tests/core.test.cjs
