@@ -141,6 +141,18 @@ test('CSV parser rejects duplicate or empty headers and malformed quote placemen
   assert.throws(() => parseCSV('Name,Value\nA,"ok"tail'), /Unexpected text after a closing quote/);
 });
 
+test('CSV parser preserves quoted empty cells and trims surrounding field whitespace', () => {
+  const parsed = parseCSV('Name,Note,Value\n  A  ,"" ,  0  \nB,"  text  ",1');
+  assert.deepEqual(JSON.parse(JSON.stringify(parsed)), {
+    headers: ['Name', 'Note', 'Value'],
+    rows: [['A', '', '0'], ['B', 'text', '1']]
+  });
+});
+
+test('CSV parser rejects NUL bytes as invalid text encoding', () => {
+  assert.throws(() => parseCSV('Name,Value\nA,\0'), /UTF-8/);
+});
+
 test('CSV parser enforces the documented column and data-cell limits', () => {
   const tooManyColumns = Array.from({ length: 201 }, (_, index) => 'C' + index).join(',');
   assert.throws(() => parseCSV(tooManyColumns + '\n' + Array(201).fill('x').join(',')), /200 columns/);
