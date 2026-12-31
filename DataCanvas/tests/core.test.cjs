@@ -140,3 +140,11 @@ test('chart domain safely scales opposite extreme finite values', () => {
   assert.equal(domain.high, 1);
   assert.equal(domain.range, 2);
 });
+
+
+test('chart domain keeps an all-zero dataset drawable', () => {
+  const domain = chartDomain([0, 0, 0]);
+  assert.equal(domain.low, 0);
+  assert.equal(domain.high, 1);
+  assert.equal(domain.range, 1);
+});
