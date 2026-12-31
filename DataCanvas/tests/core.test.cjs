@@ -759,12 +759,14 @@ function uploadHarness(overrides = {}) {
     pick: { click() {} },
     file: { files: [], value: '' }
   };
+  const sampleButtons = [{ onclick: null }];
+  const importButtons = [{ onclick: null }];
   const document = {
     querySelectorAll(selector) {
       return selector === '[data-sample]'
-        ? [{ onclick: null }]
+        ? sampleButtons
         : selector === '[data-import]'
-          ? [{ onclick: null }]
+          ? importButtons
           : [];
     }
   };
@@ -781,8 +783,8 @@ function uploadHarness(overrides = {}) {
   };
   const api = loadScript('js/fileHandler.js', ['bindUploads'], dependencies);
   api.bindUploads();
-  const sampleButton = document.querySelectorAll('[data-sample]')[0];
-  const importButton = document.querySelectorAll('[data-import]')[0];
+  const sampleButton = sampleButtons[0];
+  const importButton = importButtons[0];
   return { elements, messages, sampleButton, importButton, dependencies };
 }
 
