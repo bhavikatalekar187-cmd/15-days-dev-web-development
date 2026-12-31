@@ -38,7 +38,7 @@ DataCanvas opens comma-separated files locally, reports their structure, present
 - **Inspect.** Four calculated cards show record count, column count, numerical columns and missing cells. The dashboard previews the first five records and supports case-insensitive search across the dataset.
 - **Assess quality.** A completeness score reports populated cells, while per-column warnings identify missing values. Column insights show type, unique and missing counts, completeness, and numeric ranges and averages.
 - **Compare.** Select the grouping column and numerical measure. The chart shows one average per displayed category and explains how many incomplete rows were skipped.
-- **Read individual records.** The explorer shows filename, byte size, dimensions, row numbers, sticky headers and 20 records per page. Missing cells have a text badge.
+- **Read and export records.** The explorer shows filename, byte size, dimensions, row numbers, sticky headers and 20 records per page. Search results can be exported as a UTF-8 CSV with headers, escaped quotes, commas and line breaks preserved. Missing cells have a text badge.
 - **Retain control.** The browser remembers one active file across page loads. Clear dataset removes this browser copy after confirmation.
 
 ## Requirements and installation
@@ -62,7 +62,8 @@ In VS Code Explorer, right-click `index.html` and select **Open with Live Server
 4. Open **Visualization**. Select an X category such as Region and a Y measure such as Energy_Consumed_kWh. Press **Generate chart** after changing either selector.
 5. Read the axis labels and coverage note. Scroll horizontally to see additional bars on narrow screens.
 6. Select **View complete dataset**. Use Previous and Next to move between pages. Scroll horizontally for wide records. The row number excludes the header.
-7. Choose **Visualize** to return to the chart. To remove the active file, select **Clear dataset** on Dashboard and confirm.
+7. In the dataset explorer, search if needed and select **Export CSV** to download the matching records. The export includes the header row and uses a filename based on the imported dataset.  
+8. Choose **Visualize** to return to the chart. To remove the active file, select **Clear dataset** on Dashboard and confirm.
 
 ## Sample walkthrough
 
@@ -279,7 +280,7 @@ The same command runs automatically in GitHub Actions when files under `DataCanv
 | Load text-only data | Summary and table remain readable with a chart explanation |
 | Plot values −3 and 6 under two labels | Bars extend below and above the zero line |
 | Use 30 distinct X categories | Coverage note shows 24 of 30 groups |
-| Navigate the sample to page 15 | Records 281–300 appear and Next is disabled |
+| Navigate the sample to page 15 | Records 281–300 appear and Next is disabled |\n| Search for a term and export CSV | Download contains only matching rows and the original headers |\n| Export values containing commas, quotes and line breaks | CSV quoting and escaped quotes preserve the original cell values |
 | Reload the explorer on the same origin | Active filename and records persist |
 | Cancel Clear and then confirm Clear | First the data remains, then the empty state appears |
 | Check 1440, 1280, 1024, 768, 390 and 360px widths | Navigation remains reachable and tables and charts scroll inside their containers |
