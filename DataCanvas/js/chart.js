@@ -33,6 +33,15 @@ function axisNumber(value) {
   return Number(value.toPrecision(4)).toLocaleString('en-US', { maximumFractionDigits: 5 });
 }
 
+// Normalize the domain before subtracting so opposite extreme finite values do not overflow.
+function chartDomain(values) {
+  const scale = Math.max(1, ...values.map(value => Math.abs(value)));
+  const normalized = values.map(value => value / scale);
+  const low = Math.min(0, ...normalized);
+  const high = Math.max(0, ...normalized);
+  return { scale, low, high, range: high - low };
+}
+
 function drawBars(canvas, bars, xName, yName) {
   const width = Math.max(320, canvas.parentElement.clientWidth, 112 + bars.length * 96);
   const height = 352;
@@ -44,10 +53,8 @@ function drawBars(canvas, bars, xName, yName) {
   const ctx = canvas.getContext('2d');
   ctx.scale(ratio, ratio);
   const left = 96, right = width - 16, top = 24, bottom = height - 72;
-  const low = Math.min(0, ...bars.map(bar => bar.value));
-  const high = Math.max(0, ...bars.map(bar => bar.value)) || (low === 0 ? 1 : 0);
-  const range = high - low;
-  const yAt = n => bottom - ((n - low) / range) * (bottom - top);
+  const domain = chartDomain(bars.map(bar => bar.value));
+  const yAt = n => bottom - ((n / domain.scale - domain.low) / domain.range) * (bottom - top);
   const zero = yAt(0);
   const slot = (right - left) / bars.length;
   const barWidth = Math.min(72, slot * 0.58);
@@ -56,7 +63,7 @@ function drawBars(canvas, bars, xName, yName) {
   ctx.textAlign = 'right';
   ctx.fillStyle = '#475569';
   for (let i = 0; i <= 5; i++) {
-    const value = low + range * (i / 5);
+    const value = domain.scale * (domain.low + domain.range * (i / 5));
     const y = yAt(value);
     ctx.strokeStyle = '#E2E8F0';
     ctx.beginPath();
@@ -119,8 +126,8 @@ function setupChart(data, stats) {
     if (!bars.length) return empty('No complete pairs for these columns.');
     const visible = bars.slice(0, 24);
     const values = visible.map(bar => bar.value);
-    const range = Math.max(0, ...values) - Math.min(0, ...values);
-    if (!Number.isFinite(range)) return empty('These numbers exceed the chart range. Select another measure.');
+    const domain = chartDomain(values);
+    if (!Number.isFinite(domain.range) || domain.range === 0) return empty('These numbers exceed the chart range. Select another measure.');
     canvas.hidden = false;
     canvas.parentElement.scrollLeft = 0;
     note.textContent = 'Mean by category · ' + visible.length + ' of ' + bars.length +
