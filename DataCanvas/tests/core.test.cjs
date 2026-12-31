@@ -83,3 +83,24 @@ test('chart summary calculates means from valid pairs and counts skipped rows', 
     skipped: 3
   });
 });
+
+
+test('CSV parser handles a BOM, blank lines, CRLF and trailing empty cells', () => {
+  const parsed = parseCSV('\uFEFFName,Value,Note\r\n\r\nA,0,\r\nB,2,ok\r\n');
+  assert.deepEqual(JSON.parse(JSON.stringify(parsed)), {
+    headers: ['Name', 'Value', 'Note'],
+    rows: [['A', '0', ''], ['B', '2', 'ok']]
+  });
+});
+
+test('CSV parser rejects duplicate or empty headers and malformed quote placement', () => {
+  assert.throws(() => parseCSV('Name,Name\nA,B'), /unique/);
+  assert.throws(() => parseCSV('Name,,Value\nA,B,C'), /every column a header/);
+  assert.throws(() => parseCSV('Name,Value\nA,un"closed'), /Unexpected quote/);
+  assert.throws(() => parseCSV('Name,Value\nA,"ok"tail'), /Unexpected text after a closing quote/);
+});
+
+test('CSV parser rejects header-only input and unsupported replacement characters', () => {
+  assert.throws(() => parseCSV('Name,Value\n'), /at least one data record/);
+  assert.throws(() => parseCSV('Name,Value\nA,\uFFFD'), /UTF-8/);
+});
