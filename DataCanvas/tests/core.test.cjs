@@ -46,6 +46,22 @@ test('CSV parser rejects malformed row widths and unclosed quoted fields', () =>
   assert.throws(() => parseCSV('A,B\n1,"unfinished'), /closing quotation mark/);
 });
 
+test('CSV parser supports CR-only records and carriage returns inside quoted fields', () => {
+  const parsed = parseCSV('Name,Notes\r"A","first line\rsecond line"\r"B","  trimmed  " \r');
+  assert.deepEqual(JSON.parse(JSON.stringify(parsed)), {
+    headers: ['Name', 'Notes'],
+    rows: [['A', 'first line\rsecond line'], ['B', 'trimmed']]
+  });
+});
+
+test('CSV parser ignores whitespace-only physical lines between records', () => {
+  const parsed = parseCSV('Name,Value\n   \nA,1\n  \t  \nB,2\n');
+  assert.deepEqual(JSON.parse(JSON.stringify(parsed)), {
+    headers: ['Name', 'Value'],
+    rows: [['A', '1'], ['B', '2']]
+  });
+});
+
 test('numeric detection accepts finite decimal and scientific values only', () => {
   for (const value of ['0', '-2.5', '.8', '3e2', '+4.']) {
     assert.equal(numeric(value), true, value);
