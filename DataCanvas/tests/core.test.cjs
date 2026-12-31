@@ -643,7 +643,7 @@ test('bar renderer keeps extreme positive and negative values on a finite canvas
 
   assert.equal(canvas.width, 640);
   assert.equal(canvas.height, 352);
-  assert.ok(rectangles.length >= 8);
+  assert.ok(rectangles.length >= 3); // zero baseline plus two data bars
   assert.ok(rectangles.every(rectangle =>
     Object.values(rectangle).every(Number.isFinite)
   ));
