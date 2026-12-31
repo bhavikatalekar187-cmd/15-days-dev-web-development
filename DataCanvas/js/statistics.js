@@ -54,11 +54,26 @@ function dataQuality({ headers, rows }) {
   const missing = profileColumns({ headers, rows })
     .reduce((count, column) => count + column.missing, 0);
   const populated = totalCells - missing;
+  const columns = profileColumns({ headers, rows }).map(column => ({
+    index: column.index,
+    name: column.name,
+    missing: column.missing,
+    total: rows.length,
+    score: rows.length
+      ? Math.round(((rows.length - column.missing) / rows.length) * 100)
+      : 0,
+    status: !rows.length ? 'No records'
+      : column.missing === 0 ? 'Complete'
+        : column.missing === rows.length ? 'All values missing'
+          : 'Missing values'
+  }));
+
   return {
     score: totalCells ? Math.round((populated / totalCells) * 100) : 0,
     totalCells,
     populated,
-    missing
+    missing,
+    columns
   };
 }
 
