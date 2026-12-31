@@ -48,6 +48,20 @@ function profileColumns({ headers, rows }) {
   });
 }
 
+// Score completeness by the share of non-empty cells. Empty datasets score 0.
+function dataQuality({ headers, rows }) {
+  const totalCells = headers.length * rows.length;
+  const missing = profileColumns({ headers, rows })
+    .reduce((count, column) => count + column.missing, 0);
+  const populated = totalCells - missing;
+  return {
+    score: totalCells ? Math.round((populated / totalCells) * 100) : 0,
+    totalCells,
+    populated,
+    missing
+  };
+}
+
 function statistics(data) {
   const profile = profileColumns(data);
   const numbers = [];
