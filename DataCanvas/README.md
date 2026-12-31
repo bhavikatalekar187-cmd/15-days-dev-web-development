@@ -35,7 +35,8 @@ DataCanvas opens comma-separated files locally, reports their structure, present
 ## Objectives and features
 
 - **Import.** Select one local CSV or drop it into the import dialog. The file is read and validated before the active dataset changes. A bundled example uses the same parser.
-- **Inspect.** Four calculated cards show record count, column count, numerical columns and missing cells. The dashboard previews the first five records.
+- **Inspect.** Four calculated cards show record count, column count, numerical columns and missing cells. The dashboard previews the first five records and supports case-insensitive search across the dataset.
+- **Assess quality.** A completeness score reports populated cells, while per-column warnings identify missing values. Column insights show type, unique and missing counts, completeness, and numeric ranges and averages.
 - **Compare.** Select the grouping column and numerical measure. The chart shows one average per displayed category and explains how many incomplete rows were skipped.
 - **Read individual records.** The explorer shows filename, byte size, dimensions, row numbers, sticky headers and 20 records per page. Missing cells have a text badge.
 - **Retain control.** The browser remembers one active file across page loads. Clear dataset removes this browser copy after confirmation.
@@ -195,9 +196,13 @@ barHeight = absolute difference between y(value) and y(0)
 
 For a 592px chart with four categories, the slot is 120px and the first centre is x = 156. With a 0–100 range, 75 lands at y = 88. Its height is 192px. Bars start at the smaller screen coordinate of the value and baseline. Grid lines split the range into five equal intervals. A ResizeObserver redraws the chart and the backing resolution scales up to twice the CSS size. Long labels are shortened on the canvas. The table retains the full text.
 
-## Tables and pagination
+## Tables, search and pagination
 
-The preview renders up to five rows. The explorer uses 20 records per page. For one-based page p, the zero-based start is (p − 1) × 20. The slice stops before start + 20 or at the dataset end. Page count is the ceiling of R / 20. Page 3 therefore begins at record 41. Numbering remains continuous and boundary buttons are disabled. Headers and cells use DOM text properties so HTML-like input remains text.
+The dashboard preview and dataset explorer provide case-insensitive substring search across cell values. An empty query restores all rows; filtering does not mutate the original dataset. The explorer uses 20 records per page. For one-based page p, the zero-based start is (p − 1) × 20. The slice stops before start + 20 or at the dataset end. Page count is the ceiling of R / 20. Page 3 therefore begins at record 41. Numbering remains continuous and boundary buttons are disabled. Headers and cells use DOM text properties so HTML-like input remains text.
+
+## Data quality and column insights
+
+The dashboard calculates completeness as the percentage of non-empty data cells. Each column reports its own completeness percentage and missing-value count. Columns with missing values are listed as warnings; fully populated columns are marked complete. An empty dataset has a 0% score. Column profiles also report numeric or categorical type, unique values, and numeric minimum, maximum and mean where applicable. These are descriptive checks: they do not infer whether a value is correct for the real-world subject.
 
 ## Storage and privacy
 
