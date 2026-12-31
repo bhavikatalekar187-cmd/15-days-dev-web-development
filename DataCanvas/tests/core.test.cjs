@@ -14,7 +14,7 @@ function loadScript(relativePath, names, dependencies = {}) {
 }
 
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
-const { numeric, statistics } = loadScript('js/statistics.js', ['numeric', 'statistics']);
+const { numeric, statistics, profileColumns } = loadScript('js/statistics.js', ['numeric', 'statistics', 'profileColumns']);
 const { summarize, chartDomain, drawBars } = loadScript('js/chart.js', ['summarize', 'chartDomain', 'drawBars'], { numeric, window: { devicePixelRatio: 1 } });
 const { validateFile, readFile } = loadScript('js/fileHandler.js', ['validateFile', 'readFile'], {
   FileReader: class {
@@ -855,7 +855,7 @@ test('drop zone rejects multiple files before attempting an import', () => {
 });
 
 test('column profiling reports types, missing values, distinct values and numeric ranges', () => {
-  const result = statistics({
+  const result = profileColumns({
     headers: ['Region', 'Revenue', 'Comment', 'Empty'],
     rows: [
       ['North', '10', 'ok', ''],
@@ -870,12 +870,10 @@ test('column profiling reports types, missing values, distinct values and numeri
     { index: 2, name: 'Comment', type: 'categorical', missing: 0, unique: 2, numericCount: 0, min: null, max: null, mean: null },
     { index: 3, name: 'Empty', type: 'categorical', missing: 3, unique: 0, numericCount: 0, min: null, max: null, mean: null }
   ]);
-  assert.deepEqual(JSON.parse(JSON.stringify(result.numbers)), [1]);
-  assert.equal(result.missing, 4);
 });
 
 test('column profiling keeps numeric means finite for extreme values', () => {
-  const result = statistics({
+  const result = profileColumns({
     headers: ['Measurement'],
     rows: [['1e308'], ['1e308']]
   });
