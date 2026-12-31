@@ -229,7 +229,8 @@ test('IndexedDB transaction errors reject instead of leaving storage operations 
   });
 
   const pending = readStoredFile();
-  request.onsuccess({ target: { result: database } });
+  request.result = database;
+  request.onsuccess();
   transaction.onerror();
   await assert.rejects(pending, /Local storage is unavailable/);
   assert.equal(closed, true);
