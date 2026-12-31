@@ -652,3 +652,53 @@ test('bar renderer keeps extreme positive and negative values on a finite canvas
   assert.ok(bars.every(bar => bar.height >= 0));
   assert.ok(bars.every(bar => bar.width > 0));
 });
+
+
+test('chart setup explains missing pairs and requires regenerate after changing columns', () => {
+  function select(value) {
+    return {
+      value,
+      selectedIndex: 0,
+      disabled: false,
+      options: [],
+      add(option) { this.options.push(option); }
+    };
+  }
+  const x = select('0');
+  const y = select('1');
+  const canvas = {
+    hidden: false,
+    parentElement: { scrollLeft: 12 },
+    setAttribute(name, value) { this[name] = value; }
+  };
+  const note = { textContent: '' };
+  const generate = { disabled: false, onclick: null };
+  const nodes = { x, y, chart: canvas, note, generate };
+  let observed = false;
+  const { setupChart } = loadScript('js/chart.js', ['setupChart'], {
+    get: id => nodes[id],
+    Option: class { constructor(text, value) { this.text = text; this.value = value; } },
+    ResizeObserver: class {
+      constructor(callback) { this.callback = callback; }
+      observe(target) { observed = target === canvas.parentElement; }
+    },
+    window: { devicePixelRatio: 1 }
+  });
+
+  setupChart({
+    headers: ['Category', 'Metric'],
+    rows: [['North', ''], ['South', 'not numeric']]
+  }, { numbers: [1] });
+
+  assert.equal(observed, true);
+  assert.equal(x.options.length, 2);
+  assert.equal(y.options.length, 1);
+  assert.equal(canvas.hidden, true);
+  assert.equal(note.textContent, 'No complete pairs for these columns.');
+
+  x.onchange();
+  assert.equal(note.textContent, 'Press Generate chart to display these columns.');
+  generate.onclick();
+  assert.equal(canvas.hidden, true);
+  assert.equal(note.textContent, 'No complete pairs for these columns.');
+});
