@@ -286,7 +286,7 @@ test('IndexedDB blocked opens reject with the storage recovery message', async (
   request.onblocked();
   await assert.rejects(pending, /Local storage is unavailable/);
 });
-\n
+
 
 test('statistics handles all-blank columns and zero-only numeric columns', () => {
   const result = statistics({
@@ -322,7 +322,7 @@ test('chart summary preserves first-seen category order and treats numeric zero 
     skipped: 1
   });
 });
-\n
+
 
 test('IndexedDB write resolves only after the active file is committed', async () => {
   const request = {};
