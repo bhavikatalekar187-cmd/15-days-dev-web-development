@@ -63,3 +63,25 @@ function statistics(data) {
     missing
   };
 }
+
+// Search rows without mutating the source dataset. When columnIndices is
+// supplied, only those columns are searched; an empty query returns all rows.
+function filterRows({ rows, query = '', columnIndices } = {}) {
+  if (!Array.isArray(rows)) throw new TypeError('Rows must be an array.');
+  const term = String(query).trim().toLocaleLowerCase();
+  if (!term) return rows.slice();
+
+  const indices = Array.isArray(columnIndices)
+    ? columnIndices.filter(index => Number.isInteger(index) && index >= 0)
+    : null;
+
+  return rows.filter(row => {
+    if (!Array.isArray(row)) return false;
+    const searchable = indices ? indices : row.map((_, index) => index);
+    return searchable.some(index => {
+      const value = row[index];
+      return value !== null && value !== undefined &&
+        String(value).toLocaleLowerCase().includes(term);
+    });
+  });
+}
