@@ -7,7 +7,7 @@ function dashboard(data, stats) {
   get('missing').textContent = format(stats.missing);
   get('side-file').textContent = data.name;
   get('side-size').textContent = sizeText(data.size);
-  renderTable(data, 0, 5);
+  searchPreview(data);
   setupChart(data, stats);
   get('clear').onclick = async () => {
     if (!confirm('Remove the active dataset from this browser?')) return;
