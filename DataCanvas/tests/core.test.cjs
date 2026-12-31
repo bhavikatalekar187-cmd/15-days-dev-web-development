@@ -287,3 +287,39 @@ test('IndexedDB blocked opens reject with the storage recovery message', async (
   await assert.rejects(pending, /Local storage is unavailable/);
 });
 \n
+
+test('statistics handles all-blank columns and zero-only numeric columns', () => {
+  const result = statistics({
+    headers: ['Blank', 'Zero', 'Mixed'],
+    rows: [
+      ['', '0', ''],
+      ['', '0', 'text'],
+      ['', '0', '']
+    ]
+  });
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    records: 3,
+    columns: 3,
+    numbers: [1],
+    missing: 8
+  });
+});
+
+test('chart summary preserves first-seen category order and treats numeric zero as valid', () => {
+  const result = summarize([
+    ['Second', '0'],
+    ['First', '4'],
+    ['Second', '2'],
+    ['First', ''],
+    ['Third', '-2']
+  ], 0, 1);
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    bars: [
+      { label: 'Second', value: 1 },
+      { label: 'First', value: 4 },
+      { label: 'Third', value: -2 }
+    ],
+    skipped: 1
+  });
+});
+\n
