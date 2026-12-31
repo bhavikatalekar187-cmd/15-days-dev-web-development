@@ -15,7 +15,7 @@ function loadScript(relativePath, names, dependencies = {}) {
 
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
 const { numeric, statistics } = loadScript('js/statistics.js', ['numeric', 'statistics']);
-const { summarize, chartDomain } = loadScript('js/chart.js', ['summarize', 'chartDomain'], { numeric });
+const { summarize, chartDomain, drawBars } = loadScript('js/chart.js', ['summarize', 'chartDomain', 'drawBars'], { numeric, window: { devicePixelRatio: 1 } });
 const { validateFile, readFile } = loadScript('js/fileHandler.js', ['validateFile', 'readFile'], {
   FileReader: class {
     readAsText(file) {
@@ -609,4 +609,46 @@ test('IndexedDB does not write if a blocked open later succeeds', async () => {
 
   assert.equal(transactionStarted, false);
   assert.equal(databaseClosed, true);
+});
+
+
+test('bar renderer keeps extreme positive and negative values on a finite canvas', () => {
+  const rectangles = [];
+  const context = {
+    scale() {},
+    beginPath() {},
+    moveTo() {},
+    lineTo() {},
+    stroke() {},
+    fillText() {},
+    save() {},
+    translate() {},
+    rotate() {},
+    restore() {},
+    measureText(value) { return { width: String(value).length * 6 }; },
+    fillRect(x, y, width, height) {
+      rectangles.push({ x, y, width, height });
+    }
+  };
+  const canvas = {
+    parentElement: { clientWidth: 640 },
+    style: {},
+    getContext() { return context; }
+  };
+
+  drawBars(canvas, [
+    { label: 'Negative extreme', value: -1e308 },
+    { label: 'Positive extreme', value: 1e308 }
+  ], 'Category', 'Measure');
+
+  assert.equal(canvas.width, 640);
+  assert.equal(canvas.height, 352);
+  assert.ok(rectangles.length >= 8);
+  assert.ok(rectangles.every(rectangle =>
+    Object.values(rectangle).every(Number.isFinite)
+  ));
+  const bars = rectangles.slice(-2);
+  assert.equal(bars.length, 2);
+  assert.ok(bars.every(bar => bar.height >= 0));
+  assert.ok(bars.every(bar => bar.width > 0));
 });
