@@ -277,3 +277,13 @@ test('IndexedDB open errors reject with the storage recovery message', async () 
   await assert.rejects(pending, /Local storage is unavailable/);
 });
 
+test('IndexedDB blocked opens reject with the storage recovery message', async () => {
+  const request = {};
+  const { readActive: readStoredFile } = loadScript('js/storage.js', ['readActive'], {
+    indexedDB: { open: () => request }
+  });
+  const pending = readStoredFile();
+  request.onblocked();
+  await assert.rejects(pending, /Local storage is unavailable/);
+});
+\n
