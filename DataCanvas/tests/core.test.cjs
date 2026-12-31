@@ -776,8 +776,9 @@ function uploadHarness(overrides = {}) {
     message: value => messages.push(value),
     parseCSV: overrides.parseCSV || (() => ({ headers: ['A'], rows: [['1']] })),
     writeActive: overrides.writeActive || (async () => {}),
-    sampleFile: overrides.sampleFile || (async () => ({
-      name: 'sample.csv', size: 10, text: 'A\\n1'
+    fetch: overrides.fetch || (async () => ({
+      ok: true,
+      blob: async () => ({ size: 10, text: async () => 'A\\n1' })
     })),
     location: { href: '' }
   };
@@ -790,8 +791,13 @@ function uploadHarness(overrides = {}) {
 
 test('upload flow reports invalid CSV without writing or navigating', async () => {
   const harness = uploadHarness({
+    fetch: async () => ({
+      ok: true,
+      blob: async () => ({ size: 10, text: async () => 'invalid' })
+    }),
     parseCSV: () => { throw Error('Malformed CSV data.'); }
   });
+  harness.elements.importer.open = true;
 
   await harness.sampleButton.onclick();
 
@@ -803,6 +809,7 @@ test('upload flow reports storage failures and keeps the page in place', async (
   const harness = uploadHarness({
     writeActive: async () => { throw Error('Storage unavailable.'); }
   });
+  harness.elements.importer.open = true;
 
   await harness.sampleButton.onclick();
 
@@ -814,13 +821,16 @@ test('upload flow prevents duplicate imports while a read is pending', async () 
   let release;
   let writes = 0;
   const harness = uploadHarness({
-    sampleFile: () => new Promise(resolve => { release = resolve; }),
+    fetch: () => new Promise(resolve => { release = resolve; }),
     writeActive: async () => { writes++; }
   });
 
   const first = harness.sampleButton.onclick();
   const second = harness.sampleButton.onclick();
-  release({ name: 'sample.csv', size: 10, text: 'A\\n1' });
+  release({
+    ok: true,
+    blob: async () => ({ size: 10, text: async () => 'A\\n1' })
+  });
   await Promise.all([first, second]);
 
   assert.equal(writes, 1);
