@@ -1,16 +1,15 @@
 'use strict';
 
 function numeric(value) {
-  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) &&
+  return /^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(value) &&
     Number.isFinite(Number(value));
 }
 
-// Profile each column once so the dashboard can explain data quality and ranges.
-function statistics({ headers, rows }) {
-  let missing = 0;
-  const numbers = [];
-  const profile = headers.map((name, index) => {
-    let empty = 0;
+// Return reusable column-quality and numeric-range metadata without changing
+// the established statistics() result shape used by the dashboard.
+function profileColumns({ headers, rows }) {
+  return headers.map((name, index) => {
+    let missing = 0;
     let numericCount = 0;
     let mean = 0;
     let min = Infinity;
@@ -20,7 +19,7 @@ function statistics({ headers, rows }) {
     for (const row of rows) {
       const cell = row[index];
       if (!cell) {
-        empty++;
+        missing++;
         continue;
       }
       unique.add(cell);
@@ -33,16 +32,13 @@ function statistics({ headers, rows }) {
       max = Math.max(max, value);
     }
 
-    missing += empty;
-    const populated = rows.length - empty;
+    const populated = rows.length - missing;
     const isNumeric = populated > 0 && numericCount === populated;
-    if (isNumeric) numbers.push(index);
-
     return {
       index,
       name,
       type: isNumeric ? 'numeric' : 'categorical',
-      missing: empty,
+      missing,
       unique: unique.size,
       numericCount,
       min: numericCount ? min : null,
@@ -50,12 +46,20 @@ function statistics({ headers, rows }) {
       mean: numericCount ? mean : null
     };
   });
+}
 
+function statistics(data) {
+  const profile = profileColumns(data);
+  const numbers = [];
+  let missing = 0;
+  profile.forEach(column => {
+    missing += column.missing;
+    if (column.type === 'numeric') numbers.push(column.index);
+  });
   return {
-    records: rows.length,
-    columns: headers.length,
+    records: data.rows.length,
+    columns: data.headers.length,
     numbers,
-    missing,
-    profile
+    missing
   };
 }
