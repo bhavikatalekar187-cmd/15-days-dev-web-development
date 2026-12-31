@@ -15,7 +15,7 @@ function loadScript(relativePath, names, dependencies = {}) {
 
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
 const { numeric, statistics } = loadScript('js/statistics.js', ['numeric', 'statistics']);
-const { summarize } = loadScript('js/chart.js', ['summarize'], { numeric });
+const { summarize, chartDomain } = loadScript('js/chart.js', ['summarize', 'chartDomain'], { numeric });
 
 test('CSV parser preserves quoted commas, escaped quotes and embedded line breaks', () => {
   const parsed = parseCSV(
@@ -130,4 +130,13 @@ test('CSV parser enforces the documented column and data-cell limits', () => {
 test('CSV parser rejects header-only input and unsupported replacement characters', () => {
   assert.throws(() => parseCSV('Name,Value\n'), /at least one data record/);
   assert.throws(() => parseCSV('Name,Value\nA,\uFFFD'), /UTF-8/);
+});
+
+
+test('chart domain safely scales opposite extreme finite values', () => {
+  const domain = chartDomain([-1e308, 1e308]);
+  assert.equal(domain.scale, 1e308);
+  assert.equal(domain.low, -1);
+  assert.equal(domain.high, 1);
+  assert.equal(domain.range, 2);
 });
