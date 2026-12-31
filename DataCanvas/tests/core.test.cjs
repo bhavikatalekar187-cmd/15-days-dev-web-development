@@ -16,6 +16,14 @@ function loadScript(relativePath, names, dependencies = {}) {
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
 const { numeric, statistics } = loadScript('js/statistics.js', ['numeric', 'statistics']);
 const { summarize, chartDomain } = loadScript('js/chart.js', ['summarize', 'chartDomain'], { numeric });
+const { validateFile, readFile } = loadScript('js/fileHandler.js', ['validateFile', 'readFile'], {
+  FileReader: class {
+    readAsText(file) {
+      this.result = file.text;
+      this.onload();
+    }
+  }
+});
 
 test('CSV parser preserves quoted commas, escaped quotes and embedded line breaks', () => {
   const parsed = parseCSV(
@@ -147,4 +155,25 @@ test('chart domain keeps an all-zero dataset drawable', () => {
   assert.equal(domain.low, 0);
   assert.equal(domain.high, 1);
   assert.equal(domain.range, 1);
+});
+
+
+test('file validation rejects invalid extensions, empty files and files over 2 MiB', () => {
+  assert.throws(() => validateFile({ name: 'data.txt', size: 12 }), /\.csv/);
+  assert.throws(() => validateFile({ name: 'empty.csv', size: 0 }), /empty/);
+  assert.throws(() => validateFile({ name: 'large.csv', size: 2 * 1024 * 1024 + 1 }), /2 MiB/);
+  assert.doesNotThrow(() => validateFile({ name: 'valid.CSV', size: 1 }));
+});
+
+test('readFile rejects a cancelled browser file read instead of remaining pending', async () => {
+  class AbortedReader {
+    readAsText() { this.onabort(); }
+  }
+  const { readFile: readAbortedFile } = loadScript('js/fileHandler.js', ['readFile'], {
+    FileReader: AbortedReader
+  });
+  await assert.rejects(
+    readAbortedFile({ name: 'valid.csv', size: 10 }),
+    /cancelled/
+  );
 });
