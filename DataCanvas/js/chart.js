@@ -38,7 +38,8 @@ function chartDomain(values) {
   const scale = Math.max(1, ...values.map(value => Math.abs(value)));
   const normalized = values.map(value => value / scale);
   const low = Math.min(0, ...normalized);
-  const high = Math.max(0, ...normalized);
+  let high = Math.max(0, ...normalized);
+  if (high === low) high = 1;
   return { scale, low, high, range: high - low };
 }
 
