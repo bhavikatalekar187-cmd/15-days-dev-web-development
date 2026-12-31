@@ -33,10 +33,11 @@ function renderDataQuality(data) {
 }
 
 function renderColumnInsights(data) {
-  const profiles = dataQuality(data).columns.map(column => ({
-    ...profileColumns(data)[column.index],
-    completeness: column.score,
-    qualityStatus: column.status
+  const qualityColumns = dataQuality(data).columns;
+  const profiles = profileColumns(data).map(profile => ({
+    ...profile,
+    completeness: qualityColumns[profile.index].score,
+    qualityStatus: qualityColumns[profile.index].status
   }));
   const section = element('section', undefined, 'card');
   section.id = 'column-insights';
