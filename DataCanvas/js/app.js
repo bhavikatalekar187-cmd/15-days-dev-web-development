@@ -1,5 +1,49 @@
 'use strict';
 
+
+function renderColumnInsights(data) {
+  const profiles = profileColumns(data);
+  const section = element('section', undefined, 'card');
+  section.id = 'column-insights';
+  const heading = element('h2', 'Column insights');
+  const description = element('p',
+    'Automatic quality and numeric summaries for every CSV column.');
+  const table = element('table');
+  table.setAttribute('aria-label', 'Column quality and statistics');
+  const head = element('thead');
+  const headerRow = element('tr');
+  ['Column', 'Type', 'Unique', 'Missing', 'Min', 'Max', 'Average'].forEach(label => {
+    const cell = element('th', label);
+    cell.scope = 'col';
+    headerRow.append(cell);
+  });
+  head.append(headerRow);
+  const body = element('tbody');
+  profiles.forEach(profile => {
+    const row = element('tr');
+    const values = [
+      profile.name,
+      profile.type === 'numeric' ? 'Numeric' : 'Categorical',
+      format(profile.unique),
+      format(profile.missing),
+      profile.numericCount ? profile.min.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : '—',
+      profile.numericCount ? profile.max.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : '—',
+      profile.numericCount ? profile.mean.toLocaleString('en-IN', { maximumFractionDigits: 3 }) : '—'
+    ];
+    values.forEach((value, index) => {
+      const cell = element(index === 0 ? 'th' : 'td', value);
+      if (index === 0) cell.scope = 'row';
+      row.append(cell);
+    });
+    body.append(row);
+  });
+  table.append(head, body);
+  section.append(heading, description, table);
+
+  const stats = document.querySelector('.stats');
+  stats.insertAdjacentElement('afterend', section);
+}
+
 function dashboard(data, stats) {
   get('records').textContent = format(stats.records);
   get('columns').textContent = format(stats.columns);
@@ -8,6 +52,7 @@ function dashboard(data, stats) {
   get('side-file').textContent = data.name;
   get('side-size').textContent = sizeText(data.size);
   searchPreview(data);
+  renderColumnInsights(data);
   setupChart(data, stats);
   get('clear').onclick = async () => {
     if (!confirm('Remove the active dataset from this browser?')) return;
