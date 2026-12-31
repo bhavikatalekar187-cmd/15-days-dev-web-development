@@ -463,83 +463,86 @@ test('table renderer inserts untrusted CSV headers and cells as plain text', () 
   assert.equal(table.parentElement.scrollTop, 0);
 });
 
-test('table pagination keeps empty datasets on a valid disabled page', () => {
-  const nodes = {
-    page: { textContent: '' },
-    prev: { disabled: false, onclick: null },
-    next: { disabled: false, onclick: null }
+
+function createPaginationHarness() {
+  function node(tag) {
+    return {
+      tag,
+      textContent: '',
+      children: [],
+      disabled: false,
+      onclick: null,
+      scope: '',
+      parentElement: null,
+      append(...children) { this.children.push(...children); },
+      replaceChildren(...children) { this.children = children; }
+    };
+  }
+  const table = node('table');
+  table.parentElement = { scrollTop: 12 };
+  const controls = {
+    table,
+    page: node('span'),
+    prev: node('button'),
+    next: node('button')
   };
-  let renderedOffset = null;
   const { paginate } = loadScript('js/table.js', ['paginate'], {
-    get: id => id === 'table'
-      ? { replaceChildren() {}, parentElement: { scrollTop: 0 } }
-      : nodes[id],
-    element: (tag, text) => ({ tag, textContent: text ?? '', append() {} }),
-    format: String,
-    renderTable: (_data, offset) => { renderedOffset = offset; }
+    get: id => controls[id],
+    element: (tag, text, className) => {
+      const created = node(tag);
+      if (text !== undefined) created.textContent = text;
+      if (className) created.className = className;
+      return created;
+    },
+    format: String
   });
+  return { paginate, controls };
+}
+
+test('table pagination keeps empty datasets on a valid disabled page', () => {
+  const { paginate, controls } = createPaginationHarness();
 
   paginate({ headers: ['Name'], rows: [] });
 
-  assert.equal(renderedOffset, 0);
-  assert.equal(nodes.page.textContent, 'Page 1 of 1');
-  assert.equal(nodes.prev.disabled, true);
-  assert.equal(nodes.next.disabled, true);
+  assert.equal(controls.page.textContent, 'Page 1 of 1');
+  assert.equal(controls.prev.disabled, true);
+  assert.equal(controls.next.disabled, true);
+  assert.equal(controls.table.children[1].children.length, 0);
 });
 
 test('table pagination moves between pages without crossing either boundary', () => {
-  const nodes = {
-    page: { textContent: '' },
-    prev: { disabled: false, onclick: null },
-    next: { disabled: false, onclick: null }
-  };
-  const offsets = [];
-  const { paginate } = loadScript('js/table.js', ['paginate'], {
-    get: id => id === 'table'
-      ? { replaceChildren() {}, parentElement: { scrollTop: 0 } }
-      : nodes[id],
-    element: (tag, text) => ({ tag, textContent: text ?? '', append() {} }),
-    format: String,
-    renderTable: (_data, offset) => { offsets.push(offset); }
-  });
+  const { paginate, controls } = createPaginationHarness();
+  const rows = Array.from({ length: 21 }, (_, i) => [String(i + 1)]);
 
-  paginate({ headers: ['Name'], rows: Array.from({ length: 21 }, (_, i) => [String(i)]) });
-  assert.equal(nodes.page.textContent, 'Page 1 of 2');
-  assert.equal(nodes.prev.disabled, true);
-  assert.equal(nodes.next.disabled, false);
+  paginate({ headers: ['Name'], rows });
+  assert.equal(controls.page.textContent, 'Page 1 of 2');
+  assert.equal(controls.prev.disabled, true);
+  assert.equal(controls.next.disabled, false);
+  assert.equal(controls.table.children[1].children.length, 20);
+  assert.equal(controls.table.children[1].children[0].children[0].textContent, '1');
 
-  nodes.next.onclick();
-  nodes.next.onclick();
-  assert.equal(nodes.page.textContent, 'Page 2 of 2');
-  assert.equal(nodes.prev.disabled, false);
-  assert.equal(nodes.next.disabled, true);
+  controls.next.onclick();
+  controls.next.onclick();
+  assert.equal(controls.page.textContent, 'Page 2 of 2');
+  assert.equal(controls.prev.disabled, false);
+  assert.equal(controls.next.disabled, true);
+  assert.equal(controls.table.children[1].children.length, 1);
+  assert.equal(controls.table.children[1].children[0].children[0].textContent, '21');
 
-  nodes.prev.onclick();
-  nodes.prev.onclick();
-  assert.equal(nodes.page.textContent, 'Page 1 of 2');
-  assert.deepEqual(offsets, [0, 20, 0]);
+  controls.prev.onclick();
+  controls.prev.onclick();
+  assert.equal(controls.page.textContent, 'Page 1 of 2');
+  assert.equal(controls.table.children[1].children.length, 20);
 });
 
 test('table pagination does not create an extra page for an exact page-size dataset', () => {
-  const nodes = {
-    page: { textContent: '' },
-    prev: { disabled: false, onclick: null },
-    next: { disabled: false, onclick: null }
-  };
-  const offsets = [];
-  const { paginate } = loadScript('js/table.js', ['paginate'], {
-    get: id => id === 'table'
-      ? { replaceChildren() {}, parentElement: { scrollTop: 0 } }
-      : nodes[id],
-    element: (tag, text) => ({ tag, textContent: text ?? '', append() {} }),
-    format: String,
-    renderTable: (_data, offset, limit) => { offsets.push({ offset, limit }); }
-  });
+  const { paginate, controls } = createPaginationHarness();
+  const rows = Array.from({ length: 20 }, (_, i) => [String(i + 1)]);
 
-  paginate({ headers: ['Name'], rows: Array.from({ length: 20 }, (_, i) => [String(i)]) });
+  paginate({ headers: ['Name'], rows });
 
-  assert.equal(nodes.page.textContent, 'Page 1 of 1');
-  assert.equal(nodes.prev.disabled, true);
-  assert.equal(nodes.next.disabled, true);
-  assert.deepEqual(offsets, [{ offset: 0, limit: 20 }]);
+  assert.equal(controls.page.textContent, 'Page 1 of 1');
+  assert.equal(controls.prev.disabled, true);
+  assert.equal(controls.next.disabled, true);
+  assert.equal(controls.table.children[1].children.length, 20);
 });
