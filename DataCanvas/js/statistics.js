@@ -1,7 +1,7 @@
 'use strict';
 
 function numeric(value) {
-  return /^[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?$/i.test(value) &&
+  return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(value) &&
     Number.isFinite(Number(value));
 }
 
