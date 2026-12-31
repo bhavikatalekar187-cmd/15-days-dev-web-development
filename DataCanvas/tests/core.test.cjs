@@ -462,3 +462,52 @@ test('table renderer inserts untrusted CSV headers and cells as plain text', () 
   assert.equal(dataRow.children[1].innerHTML, undefined);
   assert.equal(table.parentElement.scrollTop, 0);
 });
+
+test('table pagination keeps empty datasets on a valid disabled page', () => {
+  const nodes = {
+    page: { textContent: '' },
+    prev: { disabled: false, onclick: null },
+    next: { disabled: false, onclick: null }
+  };
+  let renderedOffset = null;
+  const { paginate } = loadScript('js/table.js', ['paginate'], {
+    get: id => nodes[id],
+    renderTable: (_data, offset) => { renderedOffset = offset; }
+  });
+
+  paginate({ headers: ['Name'], rows: [] });
+
+  assert.equal(renderedOffset, 0);
+  assert.equal(nodes.page.textContent, 'Page 1 of 1');
+  assert.equal(nodes.prev.disabled, true);
+  assert.equal(nodes.next.disabled, true);
+});
+
+test('table pagination moves between pages without crossing either boundary', () => {
+  const nodes = {
+    page: { textContent: '' },
+    prev: { disabled: false, onclick: null },
+    next: { disabled: false, onclick: null }
+  };
+  const offsets = [];
+  const { paginate } = loadScript('js/table.js', ['paginate'], {
+    get: id => nodes[id],
+    renderTable: (_data, offset) => { offsets.push(offset); }
+  });
+
+  paginate({ headers: ['Name'], rows: Array.from({ length: 21 }, (_, i) => [String(i)]) });
+  assert.equal(nodes.page.textContent, 'Page 1 of 2');
+  assert.equal(nodes.prev.disabled, true);
+  assert.equal(nodes.next.disabled, false);
+
+  nodes.next.onclick();
+  nodes.next.onclick();
+  assert.equal(nodes.page.textContent, 'Page 2 of 2');
+  assert.equal(nodes.prev.disabled, false);
+  assert.equal(nodes.next.disabled, true);
+
+  nodes.prev.onclick();
+  nodes.prev.onclick();
+  assert.equal(nodes.page.textContent, 'Page 1 of 2');
+  assert.deepEqual(offsets, [0, 20, 0]);
+});
