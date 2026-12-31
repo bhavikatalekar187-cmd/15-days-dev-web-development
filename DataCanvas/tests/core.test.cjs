@@ -882,3 +882,35 @@ test('column profiling keeps numeric means finite for extreme values', () => {
   assert.equal(result[0].min, 1e308);
   assert.equal(result[0].max, 1e308);
 });
+
+test('row filtering searches all columns case-insensitively and preserves source rows', () => {
+  const rows = [['North', 'Solar'], ['South', 'Wind'], ['East', 'Solar']];
+  const result = filterRows({ rows, query: ' SOL ' });
+
+  assert.deepEqual(result, [rows[0], rows[2]]);
+  assert.notEqual(result, rows);
+  assert.equal(rows.length, 3);
+});
+
+test('row filtering can be restricted to selected columns', () => {
+  const rows = [['North', 'Solar'], ['South', 'Wind'], ['Solar', 'Hydro']];
+  assert.deepEqual(
+    filterRows({ rows, query: 'solar', columnIndices: [1] }),
+    [rows[0]]
+  );
+});
+
+test('row filtering returns a copy for blank queries and ignores invalid column indices', () => {
+  const rows = [['North', 'Solar'], ['South', 'Wind']];
+  const all = filterRows({ rows, query: '   ' });
+  assert.deepEqual(all, rows);
+  assert.notEqual(all, rows);
+  assert.deepEqual(
+    filterRows({ rows, query: 'north', columnIndices: [-1, 1, 1.5] }),
+    []
+  );
+});
+
+test('row filtering rejects malformed row collections', () => {
+  assert.throws(() => filterRows({ rows: null, query: 'x' }), /Rows must be an array/);
+});
