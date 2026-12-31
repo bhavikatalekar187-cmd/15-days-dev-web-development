@@ -703,3 +703,36 @@ test('chart setup explains missing pairs and requires regenerate after changing 
   assert.equal(canvas.hidden, true);
   assert.equal(note.textContent, 'No complete pairs for these columns.');
 });
+
+
+test('sample CSV loader reports unavailable responses clearly', async () => {
+  const { sampleFile } = loadScript('js/fileHandler.js', ['sampleFile'], {
+    fetch: async url => {
+      assert.equal(url, 'data/energy_consumption.csv');
+      return { ok: false };
+    }
+  });
+
+  await assert.rejects(sampleFile(), /Sample unavailable/);
+});
+
+test('sample CSV loader returns the bundled file metadata and text', async () => {
+  const { sampleFile } = loadScript('js/fileHandler.js', ['sampleFile'], {
+    fetch: async () => ({
+      ok: true,
+      blob: async () => ({
+        size: 18,
+        text: async () => 'Site,Usage\\nNorth,12'
+      })
+    })
+  });
+
+  assert.deepEqual(
+    JSON.parse(JSON.stringify(await sampleFile())),
+    {
+      name: 'energy_consumption.csv',
+      size: 18,
+      text: 'Site,Usage\\nNorth,12'
+    }
+  );
+});
