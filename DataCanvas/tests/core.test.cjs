@@ -117,6 +117,16 @@ test('CSV parser rejects duplicate or empty headers and malformed quote placemen
   assert.throws(() => parseCSV('Name,Value\nA,"ok"tail'), /Unexpected text after a closing quote/);
 });
 
+test('CSV parser enforces the documented column and data-cell limits', () => {
+  const tooManyColumns = Array.from({ length: 201 }, (_, index) => 'C' + index).join(',');
+  assert.throws(() => parseCSV(tooManyColumns + '\n' + Array(201).fill('x').join(',')), /200 columns/);
+
+  const headers = Array.from({ length: 200 }, (_, index) => 'C' + index).join(',');
+  const row = Array(200).fill('x').join(',');
+  const tooManyCells = headers + '\n' + Array(501).fill(row).join('\n');
+  assert.throws(() => parseCSV(tooManyCells), /100,000 data cells/);
+});
+
 test('CSV parser rejects header-only input and unsupported replacement characters', () => {
   assert.throws(() => parseCSV('Name,Value\n'), /at least one data record/);
   assert.throws(() => parseCSV('Name,Value\nA,\uFFFD'), /UTF-8/);
