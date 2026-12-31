@@ -471,7 +471,11 @@ test('table pagination keeps empty datasets on a valid disabled page', () => {
   };
   let renderedOffset = null;
   const { paginate } = loadScript('js/table.js', ['paginate'], {
-    get: id => nodes[id],
+    get: id => id === 'table'
+      ? { replaceChildren() {}, parentElement: { scrollTop: 0 } }
+      : nodes[id],
+    element: (tag, text) => ({ tag, textContent: text ?? '', append() {} }),
+    format: String,
     renderTable: (_data, offset) => { renderedOffset = offset; }
   });
 
@@ -491,7 +495,11 @@ test('table pagination moves between pages without crossing either boundary', ()
   };
   const offsets = [];
   const { paginate } = loadScript('js/table.js', ['paginate'], {
-    get: id => nodes[id],
+    get: id => id === 'table'
+      ? { replaceChildren() {}, parentElement: { scrollTop: 0 } }
+      : nodes[id],
+    element: (tag, text) => ({ tag, textContent: text ?? '', append() {} }),
+    format: String,
     renderTable: (_data, offset) => { offsets.push(offset); }
   });
 
@@ -520,7 +528,11 @@ test('table pagination does not create an extra page for an exact page-size data
   };
   const offsets = [];
   const { paginate } = loadScript('js/table.js', ['paginate'], {
-    get: id => nodes[id],
+    get: id => id === 'table'
+      ? { replaceChildren() {}, parentElement: { scrollTop: 0 } }
+      : nodes[id],
+    element: (tag, text) => ({ tag, textContent: text ?? '', append() {} }),
+    format: String,
     renderTable: (_data, offset, limit) => { offsets.push({ offset, limit }); }
   });
 
