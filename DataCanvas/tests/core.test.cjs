@@ -736,3 +736,108 @@ test('sample CSV loader returns the bundled file metadata and text', async () =>
     }
   );
 });
+
+
+function uploadHarness(overrides = {}) {
+  const handlers = {};
+  const messages = [];
+  const problem = { textContent: '' };
+  const dialog = {
+    open: false,
+    showModal() { this.open = true; }
+  };
+  const drop = {
+    classList: {
+      add() {},
+      remove() {}
+    }
+  };
+  const elements = {
+    importer: dialog,
+    problem,
+    drop,
+    pick: { click() {} },
+    file: { files: [], value: '' }
+  };
+  const document = {
+    querySelectorAll(selector) {
+      return selector === '[data-sample]'
+        ? [{ onclick: null }]
+        : selector === '[data-import]'
+          ? [{ onclick: null }]
+          : [];
+    }
+  };
+  const dependencies = {
+    document,
+    get: id => elements[id],
+    message: value => messages.push(value),
+    parseCSV: overrides.parseCSV || (() => ({ headers: ['A'], rows: [['1']] })),
+    writeActive: overrides.writeActive || (async () => {}),
+    sampleFile: overrides.sampleFile || (async () => ({
+      name: 'sample.csv', size: 10, text: 'A\\n1'
+    })),
+    location: { href: '' }
+  };
+  const api = loadScript('js/fileHandler.js', ['bindUploads'], dependencies);
+  api.bindUploads();
+  const sampleButton = document.querySelectorAll('[data-sample]')[0];
+  const importButton = document.querySelectorAll('[data-import]')[0];
+  return { elements, messages, sampleButton, importButton, dependencies };
+}
+
+test('upload flow reports invalid CSV without writing or navigating', async () => {
+  const harness = uploadHarness({
+    parseCSV: () => { throw Error('Malformed CSV data.'); }
+  });
+
+  await harness.sampleButton.onclick();
+
+  assert.equal(harness.elements.problem.textContent, 'Malformed CSV data.');
+  assert.equal(harness.dependencies.location.href, '');
+});
+
+test('upload flow reports storage failures and keeps the page in place', async () => {
+  const harness = uploadHarness({
+    writeActive: async () => { throw Error('Storage unavailable.'); }
+  });
+
+  await harness.sampleButton.onclick();
+
+  assert.equal(harness.elements.problem.textContent, 'Storage unavailable.');
+  assert.equal(harness.dependencies.location.href, '');
+});
+
+test('upload flow prevents duplicate imports while a read is pending', async () => {
+  let release;
+  let writes = 0;
+  const harness = uploadHarness({
+    sampleFile: () => new Promise(resolve => { release = resolve; }),
+    writeActive: async () => { writes++; }
+  });
+
+  const first = harness.sampleButton.onclick();
+  const second = harness.sampleButton.onclick();
+  release({ name: 'sample.csv', size: 10, text: 'A\\n1' });
+  await Promise.all([first, second]);
+
+  assert.equal(writes, 1);
+  assert.equal(harness.dependencies.location.href, 'dashboard.html');
+});
+
+test('drop zone rejects multiple files before attempting an import', () => {
+  let writes = 0;
+  const harness = uploadHarness({
+    writeActive: async () => { writes++; }
+  });
+  let prevented = false;
+
+  harness.elements.drop.ondrop({
+    preventDefault() { prevented = true; },
+    dataTransfer: { files: [{ name: 'one.csv' }, { name: 'two.csv' }] }
+  });
+
+  assert.equal(prevented, true);
+  assert.equal(harness.elements.problem.textContent, 'Drop exactly one CSV file.');
+  assert.equal(writes, 0);
+});
