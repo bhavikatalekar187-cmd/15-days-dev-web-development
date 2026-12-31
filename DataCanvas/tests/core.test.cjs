@@ -85,6 +85,23 @@ test('chart summary calculates means from valid pairs and counts skipped rows', 
 });
 
 
+test('chart summary keeps finite means when large values would overflow a running sum', () => {
+  const result = summarize([
+    ['Same sign', '1e308'],
+    ['Same sign', '1e308'],
+    ['Opposite signs', '1e308'],
+    ['Opposite signs', '-1e308']
+  ], 0, 1);
+
+  assert.deepEqual(JSON.parse(JSON.stringify(result)), {
+    bars: [
+      { label: 'Same sign', value: 1e308 },
+      { label: 'Opposite signs', value: 0 }
+    ],
+    skipped: 0
+  });
+});
+
 test('CSV parser handles a BOM, blank lines, CRLF and trailing empty cells', () => {
   const parsed = parseCSV('\uFEFFName,Value,Note\r\n\r\nA,0,\r\nB,2,ok\r\n');
   assert.deepEqual(JSON.parse(JSON.stringify(parsed)), {
