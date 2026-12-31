@@ -511,3 +511,23 @@ test('table pagination moves between pages without crossing either boundary', ()
   assert.equal(nodes.page.textContent, 'Page 1 of 2');
   assert.deepEqual(offsets, [0, 20, 0]);
 });
+
+test('table pagination does not create an extra page for an exact page-size dataset', () => {
+  const nodes = {
+    page: { textContent: '' },
+    prev: { disabled: false, onclick: null },
+    next: { disabled: false, onclick: null }
+  };
+  const offsets = [];
+  const { paginate } = loadScript('js/table.js', ['paginate'], {
+    get: id => nodes[id],
+    renderTable: (_data, offset, limit) => { offsets.push({ offset, limit }); }
+  });
+
+  paginate({ headers: ['Name'], rows: Array.from({ length: 20 }, (_, i) => [String(i)]) });
+
+  assert.equal(nodes.page.textContent, 'Page 1 of 1');
+  assert.equal(nodes.prev.disabled, true);
+  assert.equal(nodes.next.disabled, true);
+  assert.deepEqual(offsets, [{ offset: 0, limit: 20 }]);
+});
