@@ -252,7 +252,7 @@ An 8px spacing rhythm separates groups, with tighter spacing for controls. Inter
 Run the automated JavaScript core tests from the `DataCanvas` directory with Node.js 20 or later:
 
 ```bash
-node --test tests/core.test.cjs
+node --test tests/*.test.cjs
 ```
 
 The same command runs automatically in GitHub Actions when files under `DataCanvas/` change. The checklist below covers browser-only behaviour that the Node.js tests do not exercise.
