@@ -280,7 +280,9 @@ The same command runs automatically in GitHub Actions when files under `DataCanv
 | Load text-only data | Summary and table remain readable with a chart explanation |
 | Plot values −3 and 6 under two labels | Bars extend below and above the zero line |
 | Use 30 distinct X categories | Coverage note shows 24 of 30 groups |
-| Navigate the sample to page 15 | Records 281–300 appear and Next is disabled |\n| Search for a term and export CSV | Download contains only matching rows and the original headers |\n| Export values containing commas, quotes and line breaks | CSV quoting and escaped quotes preserve the original cell values |
+| Navigate the sample to page 15 | Records 281–300 appear and Next is disabled |
+| Search for a term and export CSV | Download contains only matching rows and the original headers |
+| Export values containing commas, quotes and line breaks | CSV quoting and escaped quotes preserve the original cell values |
 | Reload the explorer on the same origin | Active filename and records persist |
 | Cancel Clear and then confirm Clear | First the data remains, then the empty state appears |
 | Check 1440, 1280, 1024, 768, 390 and 360px widths | Navigation remains reachable and tables and charts scroll inside their containers |
