@@ -8,14 +8,14 @@ const vm = require('node:vm');
 
 const root = path.resolve(__dirname, '..');
 
-function loadScript(relativePath, names) {
+function loadScript(relativePath, names, dependencies = {}) {
   const source = fs.readFileSync(path.join(root, relativePath), 'utf8');
-  return vm.runInNewContext(source + '\n;({' + names.join(',') + '})', {});
+  return vm.runInNewContext(source + '\n;({' + names.join(',') + '})', dependencies);
 }
 
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
 const { numeric, statistics } = loadScript('js/statistics.js', ['numeric', 'statistics']);
-const { summarize } = loadScript('js/chart.js', ['summarize']);
+const { summarize } = loadScript('js/chart.js', ['summarize'], { numeric });
 
 test('CSV parser preserves quoted commas, escaped quotes and embedded line breaks', () => {
   const parsed = parseCSV(
