@@ -10,10 +10,10 @@ function exportCSV(data, rows = data.rows) {
     throw Error('There are no records to export.');
   }
   const lines = [data.headers, ...rows].map(row => row.map(csvField).join(','));
-  const blob = new Blob(['\\uFEFF' + lines.join('\\r\\n')], { type: 'text/csv;charset=utf-8;' });
+  const blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8;' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
-  const base = String(data.name || 'datacanvas').replace(/\\.csv$/i, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'datacanvas';
+  const base = String(data.name || 'datacanvas').replace(/\.csv$/i, '').replace(/[^a-z0-9_-]+/gi, '-').replace(/^-+|-+$/g, '') || 'datacanvas';
   link.href = url;
   link.download = base + '-export.csv';
   document.body.append(link);
