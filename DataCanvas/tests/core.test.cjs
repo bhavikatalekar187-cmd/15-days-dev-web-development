@@ -14,7 +14,7 @@ function loadScript(relativePath, names, dependencies = {}) {
 }
 
 const { parseCSV } = loadScript('js/csvParser.js', ['parseCSV']);
-const { numeric, statistics, profileColumns } = loadScript('js/statistics.js', ['numeric', 'statistics', 'profileColumns']);
+const { numeric, statistics, profileColumns, filterRows } = loadScript('js/statistics.js', ['numeric', 'statistics', 'profileColumns', 'filterRows']);
 const { summarize, chartDomain, drawBars } = loadScript('js/chart.js', ['summarize', 'chartDomain', 'drawBars'], { numeric, window: { devicePixelRatio: 1 } });
 const { validateFile, readFile } = loadScript('js/fileHandler.js', ['validateFile', 'readFile'], {
   FileReader: class {
@@ -512,12 +512,18 @@ function createPaginationHarness() {
       onclick: null,
       scope: '',
       parentElement: null,
+      setAttribute() {},
       append(...children) { this.children.push(...children); },
       replaceChildren(...children) { this.children = children; }
     };
   }
+  const scroll = node('div');
+  const parent = node('section');
+  parent.insertBefore = child => { child.parentElement = parent; parent.search = child; };
+  scroll.parentElement = parent;
+  scroll.scrollTop = 12;
   const table = node('table');
-  table.parentElement = { scrollTop: 12 };
+  table.parentElement = scroll;
   const controls = {
     table,
     page: node('span'),
@@ -542,7 +548,7 @@ test('table pagination keeps empty datasets on a valid disabled page', () => {
 
   paginate({ headers: ['Name'], rows: [] });
 
-  assert.equal(controls.page.textContent, 'Page 1 of 1');
+  assert.equal(controls.page.textContent, 'No matching records');
   assert.equal(controls.prev.disabled, true);
   assert.equal(controls.next.disabled, true);
   assert.equal(controls.table.children[1].children.length, 0);
@@ -553,7 +559,7 @@ test('table pagination moves between pages without crossing either boundary', ()
   const rows = Array.from({ length: 21 }, (_, i) => [String(i + 1)]);
 
   paginate({ headers: ['Name'], rows });
-  assert.equal(controls.page.textContent, 'Page 1 of 2');
+  assert.equal(controls.page.textContent, 'Page 1 of 2 · 21 records');
   assert.equal(controls.prev.disabled, true);
   assert.equal(controls.next.disabled, false);
   assert.equal(controls.table.children[1].children.length, 20);
@@ -561,7 +567,7 @@ test('table pagination moves between pages without crossing either boundary', ()
 
   controls.next.onclick();
   controls.next.onclick();
-  assert.equal(controls.page.textContent, 'Page 2 of 2');
+  assert.equal(controls.page.textContent, 'Page 2 of 2 · 21 records');
   assert.equal(controls.prev.disabled, false);
   assert.equal(controls.next.disabled, true);
   assert.equal(controls.table.children[1].children.length, 1);
@@ -569,7 +575,7 @@ test('table pagination moves between pages without crossing either boundary', ()
 
   controls.prev.onclick();
   controls.prev.onclick();
-  assert.equal(controls.page.textContent, 'Page 1 of 2');
+  assert.equal(controls.page.textContent, 'Page 1 of 2 · 21 records');
   assert.equal(controls.table.children[1].children.length, 20);
 });
 
@@ -579,7 +585,7 @@ test('table pagination does not create an extra page for an exact page-size data
 
   paginate({ headers: ['Name'], rows });
 
-  assert.equal(controls.page.textContent, 'Page 1 of 1');
+  assert.equal(controls.page.textContent, 'Page 1 of 1 · 20 records');
   assert.equal(controls.prev.disabled, true);
   assert.equal(controls.next.disabled, true);
   assert.equal(controls.table.children[1].children.length, 20);
